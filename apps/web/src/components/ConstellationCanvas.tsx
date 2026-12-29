@@ -14,7 +14,7 @@ interface Particle {
   size: number;
   rotation: number;
   rotSpeed: number;
-  phase: number;
+  drift: number;
   color: string;
   alpha: number;
 }
@@ -69,7 +69,7 @@ export function ConstellationCanvas({ darkMode }: ConstellationCanvasProps) {
         size: 4 + (i % 5) * 1.4,
         rotation: (i * 0.7) % (Math.PI * 2),
         rotSpeed: ((i % 2 === 0 ? 1 : -1) * 0.004),
-        phase: i * 0.35,
+        drift: i * 0.35,
         color: PALETTE[i % PALETTE.length],
         alpha: darkMode ? 0.85 : 0.72,
       });
@@ -84,8 +84,8 @@ export function ConstellationCanvas({ darkMode }: ConstellationCanvasProps) {
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        const driftX = prefersReducedMotion ? 0 : Math.sin(tick * 0.015 + p.phase) * 3.5;
-        const driftY = prefersReducedMotion ? 0 : Math.cos(tick * 0.012 + p.phase) * 3.5;
+        const driftX = prefersReducedMotion ? 0 : Math.sin(tick * 0.015 + p.drift) * 3.5;
+        const driftY = prefersReducedMotion ? 0 : Math.cos(tick * 0.012 + p.drift) * 3.5;
         const px = p.baseX + driftX;
         const py = p.baseY + driftY;
         const rot = p.rotation + (prefersReducedMotion ? 0 : tick * p.rotSpeed);

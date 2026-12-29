@@ -6,7 +6,7 @@ This repository is the monorepo for [the3rdweblabs/gbamapp](https://github.com/t
 
 ## Credits
 
-The original Gbam! app was built by **AY / Da0xguy** and **FLOURISH SAMBO / CYBWithFlourish**. The original hackathon repository and on-chain program remain at [Da0xguy/gbam_dApp](https://github.com/Da0xguy/gbam_dApp).
+Gbam! was originally built by [AY](https://github.com/Da0xguy) and [CYBWITHFLOURISH](https://x.com/cybwithflourish). The original hackathon repository and on-chain program remain at [Da0xguy/gbam_dApp](https://github.com/Da0xguy/gbam_dApp).
 
 ## What is in this repo
 
