@@ -8,3 +8,4 @@ allowBuilds:
   react-native-nitro-modules: true
 patchedDependencies:
   expo-modules-core@58.2.4: patches/expo-modules-core@58.2.4.patch
+  react-native-gesture-handler@3.3.0: patches/react-native-gesture-handler@3.3.0.patch

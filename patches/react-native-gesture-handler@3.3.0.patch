@@ -1,0 +1,12 @@
+diff --git a/android/src/main/jni/CMakeLists.txt b/android/src/main/jni/CMakeLists.txt
+index c071aa1ca8457962ec85b8582b30d1f729d13e7e6cc49407013534a125259956..6ad93b5bf53181e9b16f83d81e6e5074e044500d5579c6d37c41af1022ed7b8e 100644
+--- a/android/src/main/jni/CMakeLists.txt
++++ b/android/src/main/jni/CMakeLists.txt
+@@ -45,6 +45,6 @@ target_link_libraries(
+ 
+ if(RNGH_USE_WORKLETS)
+   find_package(react-native-worklets REQUIRED CONFIG)
+-  target_compile_definitions(${PACKAGE_NAME} PRIVATE RNGH_USE_WORKLETS=1)
++  target_compile_definitions(${PACKAGE_NAME} PRIVATE RNGH_USE_WORKLETS=1 "WORKLETS_STABLE_API_TARGET=\"0.14.0\"")
+   target_link_libraries(${PACKAGE_NAME} react-native-worklets::worklets)
+ endif()

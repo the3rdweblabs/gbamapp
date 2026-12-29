@@ -42,3 +42,6 @@ gbam-app.png
 gbam-landing.png
 apps/web/AGENTS.md
 apps/web/CLAUDE.md
+
+# local build artifacts
+artifacts/
