@@ -1,0 +1,20 @@
+{
+  "name": "gbamapp",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@gbam/web",
+    "dev:mobile": "turbo run dev --filter=@gbam/mobile",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "import:store": "pnpm --filter @gbam/web import:store"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.18"
+  }
+}

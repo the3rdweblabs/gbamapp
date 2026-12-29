@@ -1,0 +1,29 @@
+import type { ExpoConfig } from "expo/config";
+
+const config: ExpoConfig = {
+  name: "Gbam",
+  slug: "gbamapp",
+  scheme: "gbam",
+  version: "0.1.0",
+  orientation: "portrait",
+  userInterfaceStyle: "light",
+  icon: "./assets/icon.png",
+  android: {
+    package: "apps.the3rdweblabs.gbamapp",
+    adaptiveIcon: {
+      foregroundImage: "./assets/adaptive-icon.png",
+      backgroundColor: "#8052ff",
+    },
+  },
+  plugins: ["expo-router", "expo-secure-store", "expo-web-browser", "expo-apple-authentication"],
+  experiments: {
+    typedRoutes: true,
+  },
+  extra: {
+    privyAppId: process.env.EXPO_PUBLIC_PRIVY_APP_ID ?? "",
+    privyClientId: process.env.EXPO_PUBLIC_PRIVY_CLIENT_ID ?? "",
+    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "",
+  },
+};
+
+export default config;
