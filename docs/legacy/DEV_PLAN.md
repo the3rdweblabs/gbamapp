@@ -2,7 +2,7 @@
 
 This plan follows the current repository state. Complete and validate each financial action before presenting it as available in the UI.
 
-## P0 — Make current flows honest and dependable
+## P0: Make current flows honest and dependable
 
 - [ ] Keep the Home activity preview limited to three newest transactions; keep full history sorted newest-first and grouped by month with transaction date/time.
 - [ ] Verify the current mobile/desktop navigation and dialog layouts at narrow phone, tablet, and desktop widths.
@@ -12,7 +12,7 @@ This plan follows the current repository state. Complete and validate each finan
 - [ ] Exercise the Paystack test-mode onramp from bank transfer through webhook/verification and treasury delivery; verify duplicate events and retry behavior.
 - [ ] Show clear, retryable status when Paystack confirms funds but treasury delivery is pending.
 
-## P1 — Complete and harden onramp operations
+## P1: Complete and harden onramp operations
 
 - [ ] Verify Devnet program ID, config PDA, approved mints, token programs, vault ATAs, settlement authority, and liquidity before accepting test deposits.
 - [ ] Add persistent idempotency and webhook event deduplication with a durable database.
@@ -20,7 +20,7 @@ This plan follows the current repository state. Complete and validate each finan
 - [ ] Add structured operational logs and alerts for Paystack confirmation, treasury failure, duplicate settlement, and webhook verification failures; redact PII and secrets.
 - [ ] Document and rehearse treasury funding and recovery procedures.
 
-## P1 — Implement bank cash-out before enabling it
+## P1: Implement bank cash-out before enabling it
 
 - [ ] Select and validate the bank payout provider and account-resolution flow for test mode.
 - [ ] Add a user-signed `open_offramp` transaction and server-side verification of owner, mint, amount, quote, reference, and bank-destination commitment.
@@ -30,15 +30,15 @@ This plan follows the current repository state. Complete and validate each finan
 - [ ] Add retry/manual-review handling for ambiguous provider states. Never auto-refund based only on timeout.
 - [ ] Enable the UI only after the full test-mode lifecycle passes and required liquidity is funded.
 
-## P2 — Finish or explicitly defer Earn features
+## P2: Finish or explicitly defer Earn features
 
 - [ ] Implement a user-signed, slippage-protected USDC/USDG swap or keep the swap button disabled.
-- [ ] Replace the yield preview with a real provider, custody model, disclosed risks, and verified accounting—or remove APY/earn claims.
+- [ ] Replace the yield preview with a real provider, custody model, disclosed risks, and verified accounting, or remove APY/earn claims.
 - [ ] Decide whether Agent Passes are on-chain delegated permissions or app-only configuration; do not label app-only limits as enforced spend controls.
 - [ ] Implement payment request settlement as a normal verified Solana transfer and update request status from the verified signature.
 - [ ] Build tests for limits, account isolation, idempotency, replay, status transitions, and recovery.
 
-## P2 — Production readiness and expansion
+## P2: Production readiness and expansion
 
 - [ ] Replace local JSON persistence with a shared transactional database and migration strategy.
 - [ ] Complete security review of Privy identity mapping, transaction verification, treasury authority, webhook signatures, and secret handling.

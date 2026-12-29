@@ -8,21 +8,37 @@ const config: ExpoConfig = {
   orientation: "portrait",
   userInterfaceStyle: "light",
   icon: "./assets/icon.png",
+  splash: {
+    image: "./assets/splash-icon.png",
+    resizeMode: "contain",
+    backgroundColor: "#f6f6f6",
+  },
   android: {
     package: "apps.the3rdweblabs.gbamapp",
     adaptiveIcon: {
       foregroundImage: "./assets/adaptive-icon.png",
-      backgroundColor: "#8052ff",
+      backgroundColor: "#ffffff",
     },
   },
-  plugins: ["expo-router", "expo-secure-store", "expo-web-browser", "expo-apple-authentication"],
+  plugins: [
+    "expo-router",
+    "expo-secure-store",
+    "expo-web-browser",
+    "expo-apple-authentication",
+    [
+      "expo-camera",
+      {
+        cameraPermission: "Allow Gbam to scan Solana Pay QR codes.",
+      },
+    ],
+  ],
   experiments: {
     typedRoutes: true,
   },
   extra: {
     privyAppId: process.env.EXPO_PUBLIC_PRIVY_APP_ID ?? "",
     privyClientId: process.env.EXPO_PUBLIC_PRIVY_CLIENT_ID ?? "",
-    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "",
+    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "https://api.example.invalid",
   },
 };
 

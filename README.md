@@ -2,7 +2,7 @@
 
 Gbam! is a non-custodial Solana stablecoin wallet. Users hold USDC and USDG, see balances in naira, and send or receive with a wallet address or `@gbam.sol` handle. Network fees are paid in SOL from the user's own wallet.
 
-This repository is the Phase 0 monorepo for [the3rdweblabs/gbamapp](https://github.com/the3rdweblabs/gbamapp). The original hackathon app and the on-chain treasury program stay at [Da0xguy/gbam_dApp](https://github.com/Da0xguy/gbam_dApp).
+This repository is the monorepo for [the3rdweblabs/gbamapp](https://github.com/the3rdweblabs/gbamapp). The original hackathon app and the on-chain treasury program stay at [Da0xguy/gbam_dApp](https://github.com/Da0xguy/gbam_dApp).
 
 ## Credits
 
@@ -10,12 +10,12 @@ The original Gbam! app was built by **AY / Da0xguy** and **FLOURISH SAMBO / CYBW
 
 ## What is in this repo
 
-- `apps/web` — Next.js 16 wallet app and API routes, moved from the old repo with the same UI and behaviour, minus Kora fee claims. Paystack naira deposits are behind `PAYSTACK_DEPOSIT_ENABLED` and stay off by default.
-- `apps/mobile` — Expo SDK 58 Android skeleton with Privy embedded wallets only. Application ID: `apps.the3rdweblabs.gbamapp`.
-- `packages/core` — shared types, formatters, cluster defaults, Solana Pay helpers, handle helpers, transfer encoding, and zod schemas.
-- `packages/client` — typed client for the web API. Mobile sends the Privy access token as `Authorization: Bearer`.
-- `packages/theme` — shared colours, spacing, and type tokens.
-- `packages/config` — shared TypeScript and ESLint config.
+- `apps/web`: Next.js 16 wallet app and API routes, moved from the old repo with the same UI and behaviour, minus Kora fee claims. Paystack naira deposits are behind `PAYSTACK_DEPOSIT_ENABLED` and stay off by default.
+- `apps/mobile`: Expo SDK 58 Android wallet with Privy embedded wallets only. Application ID: `apps.the3rdweblabs.gbamapp`.
+- `packages/core`: shared types, formatters, cluster defaults, Solana Pay helpers, handle helpers, transfer encoding, and zod schemas.
+- `packages/client`: typed client for the web API. Mobile sends the Privy access token as `Authorization: Bearer`.
+- `packages/theme`: shared colours, spacing, and type tokens.
+- `packages/config`: shared TypeScript and ESLint config.
 
 The Anchor program, its IDL, and treasury initialization scripts were not copied. The old program stays in the old repo.
 
@@ -86,7 +86,7 @@ The JSON store is not shared across multiple server instances and is lost on an 
 
 ## Mobile
 
-The mobile app is a working skeleton: Privy email sign-in, then a home screen that shows the signed-in wallet address and balances by calling the web API with the Privy access token.
+The mobile app follows the web wallet: Privy sign-in, handle setup, home balances, add money and cash out coming soon states, send, receive QR, activity, and settings. It calls the web API through `packages/client`.
 
 ```sh
 # from the repo root, with the web app running
@@ -96,13 +96,17 @@ export EXPO_PUBLIC_API_URL=http://10.0.2.2:3000
 pnpm --filter @gbam/mobile dev
 ```
 
+If `EXPO_PUBLIC_API_URL` is unset, the app uses the placeholder `https://api.example.invalid` and shows that the API URL is not configured.
+
 Privy on Expo needs a development build, not Expo Go. Create a Privy app client for Android package `apps.the3rdweblabs.gbamapp` and URL scheme `gbam`.
 
-APK builds:
+Local APK:
 
 ```sh
 cd apps/mobile
-eas build --platform android --profile preview
+npx expo prebuild --platform android
+cd android
+./gradlew assembleRelease
 ```
 
 `eas.json` includes a `preview` profile and a `dapp-store` profile, both with `"buildType": "apk"`.

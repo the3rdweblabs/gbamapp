@@ -11,6 +11,8 @@ export const colors = {
   saffronSpark: "#ffb829",
   deepVerdant: "#15846e",
   saffronText: "#8f5c00",
+  white: "#ffffff",
+  black: "#000000",
 } as const;
 
 export const darkColors = {
@@ -26,6 +28,8 @@ export const darkColors = {
   saffronSpark: "#ffb829",
   deepVerdant: "#15846e",
   saffronText: "#ffb829",
+  white: "#ffffff",
+  black: "#000000",
 } as const;
 
 export const spacing = {
@@ -34,6 +38,7 @@ export const spacing = {
   md: 16,
   lg: 24,
   xl: 32,
+  xxl: 40,
 } as const;
 
 export const radii = {
@@ -46,4 +51,14 @@ export const radii = {
 export const typography = {
   sans: "Plus Jakarta Sans",
   mono: "JetBrains Mono",
+  title: 32,
+  heading: 24,
+  body: 16,
+  caption: 12,
+} as const;
+
+export const brand = {
+  name: "gbam!",
+  canvas: colors.canvas,
+  mark: colors.ink,
 } as const;

@@ -4,6 +4,21 @@
   --gbam-subtle: #efefef;
   --gbam-ink: #0a0a0a;
   --gbam-ash-gray: #6b6b6b;
+  --gbam-silver-mist: #8e8e93;
+  --gbam-border: #e6e6e8;
   --gbam-electric-iris: #8052ff;
+  --gbam-electric-iris-hover: #6c3ef0;
+  --gbam-saffron-spark: #ffb829;
   --gbam-deep-verdant: #15846e;
+  --gbam-saffron-text: #8f5c00;
+  --gbam-space-xs: 4px;
+  --gbam-space-sm: 8px;
+  --gbam-space-md: 16px;
+  --gbam-space-lg: 24px;
+  --gbam-space-xl: 32px;
+  --gbam-radius-md: 12px;
+  --gbam-radius-lg: 16px;
+  --gbam-radius-xl: 24px;
+  --gbam-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --gbam-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }

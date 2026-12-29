@@ -1,4 +1,4 @@
-# Product requirements — gbam
+# Product requirements: gbam
 
 **Status:** Working product prototype; some transaction flows are live-capable, others remain visibly unavailable.  
 **Last reviewed:** 2026-11-28  
