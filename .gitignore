@@ -1,0 +1,44 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# env and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*-keypair.json
+
+# local JSON store
+.data/
+**/.data/
+
+# Next.js
+.next/
+out/
+apps/web/.next/
+
+# Expo / React Native
+.expo/
+apps/mobile/.expo/
+apps/mobile/dist/
+apps/mobile/android/
+apps/mobile/ios/
+*.jks
+*.keystore
+
+# build caches
+dist/
+coverage/
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# logs and OS
+*.log
+.DS_Store
+.turbo/
+.playwright-mcp/
+gbam-app.png
+gbam-landing.png
+apps/web/AGENTS.md
+apps/web/CLAUDE.md
