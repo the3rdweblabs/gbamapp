@@ -6,3 +6,5 @@ allowBuilds:
   esbuild: true
   protobufjs: true
   react-native-nitro-modules: true
+patchedDependencies:
+  expo-modules-core@58.2.4: patches/expo-modules-core@58.2.4.patch

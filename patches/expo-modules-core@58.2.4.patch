@@ -1,0 +1,17 @@
+diff --git a/android/cmake/worklets.cmake b/android/cmake/worklets.cmake
+index aacd8e3fee2b946eb6a7bada835a698ac04416f8e3d63eaa16613353c64593f0..c23b0b5bcffbd8bf38af623b5340b8dd88f2e8525c6abf22ad88ecb82e3fbfe5 100644
+--- a/android/cmake/worklets.cmake
++++ b/android/cmake/worklets.cmake
+@@ -32,6 +32,12 @@ target_include_directories(
+   "${REACT_NATIVE_WORKLETS_DIR}/android/src/main/cpp"
+ )
+ 
++target_compile_definitions(
++  expo-modules-worklets
++  PRIVATE
++  "WORKLETS_STABLE_API_TARGET=\"0.14.0\""
++)
++
+ target_link_libraries(
+   expo-modules-worklets
+   PRIVATE
