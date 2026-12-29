@@ -1,96 +1,52 @@
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
-import { useLoginWithEmail, usePrivy } from "@privy-io/expo";
+import { Text, View } from "react-native";
+import { useLoginWithEmail, useLoginWithOAuth, usePrivy } from "@privy-io/expo";
 import { Redirect } from "expo-router";
-import { colors, radii, spacing } from "@gbam/theme";
+import { colors, spacing } from "@gbam/theme";
+import { Logo } from "@/components/Logo";
+import { Field, Muted, PrimaryButton, Screen, Title } from "@/components/ui";
 
 export default function SignInScreen() {
   const { user } = usePrivy();
-  const { sendCode, loginWithCode, state } = useLoginWithEmail();
+  const { sendCode, loginWithCode } = useLoginWithEmail();
+  const { login } = useLoginWithOAuth();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [awaitingCode, setAwaitingCode] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (user) return <Redirect href="/home" />;
+  if (user) return <Redirect href="/" />;
 
-  async function onSendCode() {
+  async function onEmail() {
     setError(null);
     try {
-      await sendCode({ email: email.trim() });
-      setAwaitingCode(true);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not send a sign-in code.");
-    }
-  }
-
-  async function onVerify() {
-    setError(null);
-    try {
+      if (!awaitingCode) {
+        await sendCode({ email: email.trim() });
+        setAwaitingCode(true);
+        return;
+      }
       await loginWithCode({ code: code.trim(), email: email.trim() });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not verify that code.");
+      setError(cause instanceof Error ? cause.message : "Could not sign in.");
     }
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.canvas, padding: spacing.lg, justifyContent: "center" }}>
-      <Text style={{ fontSize: 28, color: colors.ink, fontWeight: "600" }}>Sign in to Gbam</Text>
-      <Text style={{ marginTop: spacing.sm, color: colors.ashGray, lineHeight: 20 }}>
-        Use the same email, Google, or Apple account as the web app. Privy keeps the same embedded Solana wallet and balances.
-      </Text>
-      <TextInput
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        keyboardType="email-address"
-        placeholder="Email"
-        placeholderTextColor={colors.silverMist}
-        style={{
-          marginTop: spacing.lg,
-          minHeight: 48,
-          borderRadius: radii.lg,
-          borderWidth: 1,
-          borderColor: colors.border,
-          backgroundColor: colors.surface,
-          paddingHorizontal: spacing.md,
-          color: colors.ink,
-        }}
-      />
-      {awaitingCode && (
-        <TextInput
-          value={code}
-          onChangeText={setCode}
-          keyboardType="number-pad"
-          placeholder="Sign-in code"
-          placeholderTextColor={colors.silverMist}
-          style={{
-            marginTop: spacing.sm,
-            minHeight: 48,
-            borderRadius: radii.lg,
-            borderWidth: 1,
-            borderColor: colors.border,
-            backgroundColor: colors.surface,
-            paddingHorizontal: spacing.md,
-            color: colors.ink,
-          }}
-        />
-      )}
-      {error && <Text style={{ marginTop: spacing.sm, color: "#b42318" }}>{error}</Text>}
-      <Pressable
-        onPress={() => void (awaitingCode ? onVerify() : onSendCode())}
-        disabled={state.status === "sending-code" || state.status === "submitting-code"}
-        style={{
-          marginTop: spacing.lg,
-          minHeight: 48,
-          borderRadius: radii.pill,
-          backgroundColor: colors.electricIris,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Text style={{ color: "#fff", fontWeight: "600" }}>{awaitingCode ? "Verify code" : "Send code"}</Text>
-      </Pressable>
-    </View>
+    <Screen>
+      <Logo width={132} />
+      <View style={{ marginTop: spacing.xl, gap: spacing.sm }}>
+        <Title>Sign in to your wallet</Title>
+        <Muted>Continue securely with your email, Google, or Apple account. Privy creates your Solana wallet when you sign in.</Muted>
+      </View>
+      <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
+        <Field value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email" />
+        {awaitingCode ? <Field value={code} onChangeText={setCode} keyboardType="number-pad" placeholder="Sign-in code" /> : null}
+        {error ? <Text style={{ color: "#b42318" }}>{error}</Text> : null}
+        <PrimaryButton label={awaitingCode ? "Verify code" : "Continue with email"} onPress={() => void onEmail()} />
+        <PrimaryButton label="Continue with Google" onPress={() => void login({ provider: "google" }).catch((cause) => setError(cause instanceof Error ? cause.message : "Google sign-in failed."))} />
+        <PrimaryButton label="Continue with Apple" onPress={() => void login({ provider: "apple" }).catch((cause) => setError(cause instanceof Error ? cause.message : "Apple sign-in failed."))} />
+        <Text style={{ textAlign: "center", color: colors.ashGray, fontSize: 12 }}>Google · Apple · Email</Text>
+      </View>
+    </Screen>
   );
 }

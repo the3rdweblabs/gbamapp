@@ -8,11 +8,6 @@ const config: ExpoConfig = {
   orientation: "portrait",
   userInterfaceStyle: "light",
   icon: "./assets/icon.png",
-  splash: {
-    image: "./assets/splash-icon.png",
-    resizeMode: "contain",
-    backgroundColor: "#f6f6f6",
-  },
   android: {
     package: "apps.the3rdweblabs.gbamapp",
     adaptiveIcon: {
@@ -22,6 +17,14 @@ const config: ExpoConfig = {
   },
   plugins: [
     "expo-router",
+    [
+      "expo-splash-screen",
+      {
+        image: "./assets/splash-icon.png",
+        resizeMode: "contain",
+        backgroundColor: "#f6f6f6",
+      },
+    ],
     "expo-secure-store",
     "expo-web-browser",
     "expo-apple-authentication",
