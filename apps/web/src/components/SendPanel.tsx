@@ -268,10 +268,12 @@ export function SendPanel({
       if (!prepareRes.ok) throw new Error(prepareData.error ?? "Could not prepare the Solana transfer.");
 
       const transactionBytes = Uint8Array.from(atob(prepareData.transaction as string), (character) => character.charCodeAt(0));
+      const sponsorGas = process.env.NEXT_PUBLIC_GAS_SPONSORSHIP_ENABLED !== "false";
       const { signature } = await signAndSendTransaction({
         transaction: transactionBytes,
         wallet: connectedWallet,
         chain: `solana:${network}` as "solana:mainnet" | "solana:devnet" | "solana:testnet",
+        options: sponsorGas ? { sponsor: true } : undefined,
       });
 
       const payRes = await apiFetch(`/api/orders/${createData.order.id}/pay`, {
@@ -377,8 +379,8 @@ export function SendPanel({
       {/* Stablecoin selector */}
       <div className="space-y-2">
         <span className="block text-xs text-ash-gray">Pay from stablecoin balance</span>
-        <div className="grid grid-cols-2 gap-2.5">
-          {(["USDC", "USDG"] as const).map((coin) => (
+        <div className="grid grid-cols-3 gap-2.5">
+          {(["USDC", "USDG", "cNGN"] as const).map((coin) => (
             <button
               key={coin}
               type="button"
@@ -580,7 +582,11 @@ export function SendPanel({
               Network fee
             </span>
             <span className="text-ash-gray font-medium">
-              {refreshingBalance ? "Checking live balance…" : "Paid in SOL by your wallet"}
+              {refreshingBalance
+                ? "Checking live balance…"
+                : process.env.NEXT_PUBLIC_GAS_SPONSORSHIP_ENABLED === "false"
+                  ? "Paid in SOL by your wallet"
+                  : "Gasless. Fees sponsored through Privy"}
             </span>
           </div>
         </div>

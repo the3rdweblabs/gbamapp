@@ -5,7 +5,9 @@ import {
   generatePaymentReference,
 } from "@/lib/solana";
 import { normalizeGbamHandle, resolveGbamHandleOrSns } from "@/lib/gbam-handles";
+import { parseStablecoinAsset } from "@gbam/core";
 import type { StablecoinAsset } from "@/lib/types";
+import { isGasSponsorshipEnabled } from "@/lib/features";
 import { getAuthenticatedAccount } from "@/lib/privy-server";
 import { readStore } from "@/lib/store";
 
@@ -30,9 +32,9 @@ export async function POST(request: NextRequest) {
     }
 
     const type = body.type ?? "airtime";
-    const asset: StablecoinAsset = body.asset === "USDG" ? "USDG" : "USDC";
+    const asset: StablecoinAsset = parseStablecoinAsset(body.asset);
     const rate = await getNgnUsdRate();
-    if (!rate.isLiveSource || !rate.cryptoUpdatedAt || rate.midRateNgn <= 0) {
+    if (asset !== "cNGN" && (!rate.isLiveSource || !rate.cryptoUpdatedAt || rate.midRateNgn <= 0)) {
       return NextResponse.json({ error: "Live FX and stablecoin market pricing are unavailable. Try again shortly." }, { status: 503 });
     }
     const amountUsdc = ngnToAsset(amountNgn, rate, asset, true);
@@ -77,8 +79,8 @@ export async function POST(request: NextRequest) {
       amountUsdc,
       asset,
       rate,
-      feePaidBy: "sender",
-      networkFeeAsset: "SOL",
+      feePaidBy: isGasSponsorshipEnabled() ? "privy" : "sender",
+      networkFeeAsset: isGasSponsorshipEnabled() ? "sponsored" : "SOL",
       reference,
       recipientAddress,
       recipientLabel,

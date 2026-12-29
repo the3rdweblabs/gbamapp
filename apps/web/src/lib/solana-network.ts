@@ -12,7 +12,15 @@ export function getSolanaNetworkConfig() {
     rpcUrl: process.env[`SOLANA_RPC_URL_${suffix}`]?.trim() || settings.rpc,
     usdcMint: process.env[`SOLANA_USDC_MINT_${suffix}`]?.trim() || settings.usdcMint,
     usdgMint: process.env[`SOLANA_USDG_MINT_${suffix}`]?.trim() || settings.usdgMint,
+    cngnMint: process.env[`SOLANA_CNGN_MINT_${suffix}`]?.trim() || settings.cngnMint,
   };
+}
+
+export function getMintForConfiguredAsset(asset: "USDC" | "USDG" | "cNGN") {
+  const config = getSolanaNetworkConfig();
+  if (asset === "USDG") return config.usdgMint;
+  if (asset === "cNGN") return config.cngnMint;
+  return config.usdcMint;
 }
 
 export function getPublicNetwork(): SolanaNetwork {

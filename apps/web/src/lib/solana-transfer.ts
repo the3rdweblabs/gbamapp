@@ -6,8 +6,9 @@ import {
   TransactionInstruction,
 } from "@solana/web3.js";
 import type { StablecoinAsset } from "@/lib/types";
-import { getSolanaNetworkConfig } from "@/lib/solana-network";
+import { getMintForConfiguredAsset, getSolanaNetworkConfig } from "@/lib/solana-network";
 import { solanaRpc } from "@/lib/solana-rpc";
+import { isGasSponsorshipEnabled } from "@/lib/features";
 
 const TOKEN_PROGRAM_ID = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 const TOKEN_2022_PROGRAM_ID = new PublicKey("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
@@ -15,7 +16,19 @@ const ASSOCIATED_TOKEN_PROGRAM_ID = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xW
 const TOKEN_DECIMALS = 6;
 
 function getTokenProgram(asset: StablecoinAsset) {
-  return asset === "USDG" ? TOKEN_2022_PROGRAM_ID : TOKEN_PROGRAM_ID;
+  return asset === "USDG" || asset === "cNGN" ? TOKEN_2022_PROGRAM_ID : TOKEN_PROGRAM_ID;
+}
+
+const TOKEN_CLOSE_ACCOUNT = 9;
+
+export function assertNoCloseAccount(transaction: Transaction) {
+  for (const instruction of transaction.instructions) {
+    const isTokenProgram =
+      instruction.programId.equals(TOKEN_PROGRAM_ID) || instruction.programId.equals(TOKEN_2022_PROGRAM_ID);
+    if (isTokenProgram && instruction.data[0] === TOKEN_CLOSE_ACCOUNT) {
+      throw new Error("Sponsored transfers cannot close token accounts.");
+    }
+  }
 }
 
 async function getAssociatedTokenAddress(owner: PublicKey, mint: PublicKey, tokenProgram: PublicKey) {
@@ -33,7 +46,7 @@ export async function buildStablecoinTransfer(args: {
   amount: number;
 }) {
   const config = getSolanaNetworkConfig();
-  const mintString = args.asset === "USDG" ? config.usdgMint : config.usdcMint;
+  const mintString = getMintForConfiguredAsset(args.asset);
   if (!mintString) throw new Error(`The ${args.asset} mint is not configured for ${config.network}.`);
   if (!Number.isFinite(args.amount) || args.amount <= 0) throw new Error("Transfer amount must be greater than zero.");
 
@@ -92,19 +105,22 @@ export async function buildStablecoinTransfer(args: {
     blockhash: latest.blockhash,
     lastValidBlockHeight: latest.lastValidBlockHeight,
   }).add(...instructions);
-  const [walletLamports, estimatedFee] = await Promise.all([
-    connection.getBalance(sender, "confirmed"),
-    transaction.getEstimatedFee(connection),
-  ]);
-  const rentLamports = destinationAccount
-    ? 0n
-    : BigInt(await connection.getMinimumBalanceForRentExemption(165, "confirmed"));
-  const requiredLamports = BigInt(estimatedFee ?? 5_000n) + rentLamports;
-  if (BigInt(walletLamports) < requiredLamports) {
-    const requiredSol = (Number(requiredLamports) / 1_000_000_000).toFixed(6);
-    const availableSol = (Number(walletLamports) / 1_000_000_000).toFixed(6);
-    const rentNote = rentLamports > 0n ? ", including rent for the recipient's token account," : "";
-    throw new Error(`This transfer needs at least ${requiredSol} SOL${rentNote} on ${config.network}. This wallet has ${availableSol} SOL. Add ${config.network} SOL and try again.`);
+  assertNoCloseAccount(transaction);
+  if (!isGasSponsorshipEnabled()) {
+    const [walletLamports, estimatedFee] = await Promise.all([
+      connection.getBalance(sender, "confirmed"),
+      transaction.getEstimatedFee(connection),
+    ]);
+    const rentLamports = destinationAccount
+      ? 0n
+      : BigInt(await connection.getMinimumBalanceForRentExemption(165, "confirmed"));
+    const requiredLamports = BigInt(estimatedFee ?? 5_000n) + rentLamports;
+    if (BigInt(walletLamports) < requiredLamports) {
+      const requiredSol = (Number(requiredLamports) / 1_000_000_000).toFixed(6);
+      const availableSol = (Number(walletLamports) / 1_000_000_000).toFixed(6);
+      const rentNote = rentLamports > 0n ? ", including rent for the recipient's token account," : "";
+      throw new Error(`This transfer needs at least ${requiredSol} SOL${rentNote} on ${config.network}. This wallet has ${availableSol} SOL. Add ${config.network} SOL and try again.`);
+    }
   }
   const serialized = await transaction.serialize({
     requireAllSignatures: false,
@@ -116,6 +132,7 @@ export async function buildStablecoinTransfer(args: {
     network: config.network,
     recipient: recipient.toBase58(),
     mint: mint.toBase58(),
+    feeSponsored: isGasSponsorshipEnabled(),
   };
 }
 
@@ -140,7 +157,7 @@ export async function verifyStablecoinTransfer(args: {
   amount: number;
 }) {
   const config = getSolanaNetworkConfig();
-  const mint = args.asset === "USDG" ? config.usdgMint : config.usdcMint;
+  const mint = getMintForConfiguredAsset(args.asset);
   if (!mint) throw new Error(`The ${args.asset} mint is not configured for ${config.network}.`);
 
   const transaction = await solanaRpc<ParsedConfirmedTransaction | null>(config.rpcUrl, "gbam-transfer", "getTransaction", [args.signature, {

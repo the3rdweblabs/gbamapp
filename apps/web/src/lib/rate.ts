@@ -164,6 +164,7 @@ export async function getNgnUsdRate(): Promise<RateInfo> {
 }
 
 export function getAssetRateNgn(rate: RateInfo, asset: StablecoinAsset, withBuffer = false): number {
+  if (asset === "cNGN") return 1;
   const marketRate = asset === "USDG" ? rate.usdgRateNgn : rate.usdcRateNgn;
   const fallbackRate = rate.midRateNgn;
   const base = typeof marketRate === "number" && marketRate > 0 ? marketRate : fallbackRate;

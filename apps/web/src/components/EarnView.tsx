@@ -264,7 +264,7 @@ export function EarnView({
         <form onSubmit={handleSwap} className="card-elevated rounded-[24px] p-6 sm:p-8 space-y-5">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs text-ash-gray">Jupiter Liquidity · Network fee paid in SOL · Coming soon</p>
+              <p className="text-xs text-ash-gray">Jupiter Liquidity · Coming soon</p>
               <h2 className="text-xl font-normal tracking-[-0.02em] text-ink mt-1">
                 Swap {swapFrom} → {swapFrom === "USDC" ? "USDG" : "USDC"}
               </h2>

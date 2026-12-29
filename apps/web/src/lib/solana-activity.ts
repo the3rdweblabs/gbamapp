@@ -141,6 +141,7 @@ async function parseWalletTransaction(wallet: WalletProfile, signature: string, 
   const assets: Array<[string | undefined, StablecoinAsset]> = [
     [config.usdcMint, "USDC"],
     [config.usdgMint, "USDG"],
+    [config.cngnMint, "cNGN"],
   ];
   const relevant = assets.flatMap(([mint, asset]) => {
     const change = mint ? changes.get(mint) : undefined;

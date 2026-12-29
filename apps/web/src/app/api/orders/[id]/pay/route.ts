@@ -3,6 +3,7 @@ import { getAuthenticatedAccount } from "@/lib/privy-server";
 import { withLiveBalances } from "@/lib/solana-balance";
 import { verifyStablecoinTransfer } from "@/lib/solana-transfer";
 import { readStore, writeStore } from "@/lib/store";
+import { isGasSponsorshipEnabled } from "@/lib/features";
 
 function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -64,8 +65,8 @@ export async function POST(
     order.solanaNetwork = verification.network;
     order.idempotencyKey = `onchain:${verification.network}:${signature}:${verification.mint}`;
     order.status = "success";
-    order.feeSponsored = false;
-    order.relayer = "Sender wallet (SOL)";
+    order.feeSponsored = isGasSponsorshipEnabled();
+    order.relayer = isGasSponsorshipEnabled() ? "Privy gas sponsorship" : "Sender wallet (SOL)";
     order.updatedAt = new Date().toISOString();
     writeStore(store);
 

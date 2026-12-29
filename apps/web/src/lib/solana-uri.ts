@@ -11,8 +11,8 @@ export { SOLANA_USDC_MINT, SOLANA_USDG_MINT, getTokenProgramForAsset };
 
 export function getMintForAsset(asset: StablecoinAsset): string {
   const config = getSolanaNetworkConfig();
-  const mint = asset === "USDG" ? config.usdgMint : config.usdcMint;
-  if (!mint) throw new Error(`Set SOLANA_${asset}_MINT_${config.network} before creating ${asset} payment links.`);
+  const mint = asset === "USDG" ? config.usdgMint : asset === "cNGN" ? config.cngnMint : config.usdcMint;
+  if (!mint) throw new Error(`Set SOLANA_${asset === "cNGN" ? "CNGN" : asset}_MINT_${config.network} before creating ${asset} payment links.`);
   return mint;
 }
 

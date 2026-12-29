@@ -30,7 +30,7 @@ const STORY_PANELS: StoryPanel[] = [
     targetProgress: 0.0,
     eyebrow: ["Solana-native", "Naira-first", "Non-custodial"],
     headline: "Money wey dey land gbam!",
-    body: "Hold USDC and USDG, see your total balance in naira (₦), and spend from one account. Solana network fees are paid in SOL from your wallet.",
+    body: "Hold USDC, USDG, and cNGN, see your total balance in naira (₦), and spend from one account. Transfers are gasless, with fees sponsored through Privy.",
     primaryCtaLabel: "Launch gbam! app",
     primaryCtaHref: "/app",
     secondaryActionLabel: "Scroll to split into coins",

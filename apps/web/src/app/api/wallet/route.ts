@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   const totalStablecoin = getTotalStablecoinBalance(wallet);
-  const liveTotal = live.wallet.balances.USDC + live.wallet.balances.USDG;
+  const liveTotal = live.wallet.balances.USDC + live.wallet.balances.USDG + (live.wallet.balances.cNGN ?? 0);
 
   return NextResponse.json(
     {
@@ -34,7 +34,12 @@ export async function GET(request: NextRequest) {
       totalStablecoin: live.balanceStatus !== "unavailable" ? liveTotal : totalStablecoin,
       nairaBalance:
         assetToNgn(live.balanceStatus !== "unavailable" ? live.wallet.balances.USDC : wallet.balances.USDC, rate, "USDC") +
-        assetToNgn(live.balanceStatus !== "unavailable" ? live.wallet.balances.USDG : wallet.balances.USDG, rate, "USDG"),
+        assetToNgn(live.balanceStatus !== "unavailable" ? live.wallet.balances.USDG : wallet.balances.USDG, rate, "USDG") +
+        assetToNgn(
+          live.balanceStatus !== "unavailable" ? (live.wallet.balances.cNGN ?? 0) : (wallet.balances.cNGN ?? 0),
+          rate,
+          "cNGN"
+        ),
       rate,
       orders,
       agentPasses: store.agentPasses.filter((pass) => pass.ownerHandle === wallet.handle),

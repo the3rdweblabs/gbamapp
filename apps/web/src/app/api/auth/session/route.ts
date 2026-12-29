@@ -171,7 +171,7 @@ export async function POST(request: NextRequest) {
       address,
       role: "consumer",
       signingMode: "embedded-google",
-      balances: { USDC: 0, USDG: 0 },
+      balances: { USDC: 0, USDG: 0, cNGN: 0 },
       usdgAtaInitialized: false,
       merchantCommissionUsdc: 0,
       yieldApyPct: 0,

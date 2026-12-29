@@ -235,7 +235,7 @@ export function RampsView({
         <div>
           <h2 className="text-xl font-normal tracking-[-0.02em] text-ink">Add money</h2>
           <p className="text-sm text-ash-gray mt-0.5">
-            Receive USDC or USDG on Solana. Naira bank deposits are coming soon. Network fees are paid in SOL.
+            Receive USDC, USDG, or cNGN on Solana. Naira bank deposits are coming soon. Transfers are gasless, with fees sponsored through Privy.
           </p>
         </div>
 
@@ -452,7 +452,7 @@ export function RampsView({
                       : "Bank transfer"
                     : isComingSoonSheet
                       ? "Coming soon"
-                      : "Network fee paid in SOL"}
+                      : "Gasless, sponsored through Privy"}
                 </p>
                 <h3 className="text-xl font-normal tracking-[-0.02em] text-ink mt-1">
                   {activeSheet === "ngn-deposit" && "Naira bank transfer"}
@@ -474,7 +474,7 @@ export function RampsView({
 
             {/* Keep payment instructions focused after Paystack creates the transfer. */}
             {!paystackPayment && <div className="grid grid-cols-2 gap-2.5">
-              {(["USDC", "USDG"] as const).map((coin) => (
+              {(["USDC", "USDG", "cNGN"] as const).map((coin) => (
                 <button
                   key={coin}
                   type="button"

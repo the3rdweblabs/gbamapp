@@ -24,11 +24,11 @@ export const metadata: Metadata = {
   },
   title: "gbam! Send naira. Gbam!",
   description:
-    "Money wey dey land gbam! A Solana-native, non-custodial stablecoin account with balances and spending in naira. Network fees are paid in SOL.",
+    "Money wey dey land gbam! A Solana-native, non-custodial stablecoin account with balances and spending in naira. Transfers are gasless, with fees sponsored through Privy.",
   openGraph: {
     title: "gbam! Send naira. Gbam!",
     description:
-      "Money wey dey land gbam! A Solana-native, non-custodial stablecoin account with balances and spending in naira. Network fees are paid in SOL.",
+      "Money wey dey land gbam! A Solana-native, non-custodial stablecoin account with balances and spending in naira. Transfers are gasless, with fees sponsored through Privy.",
     type: "website",
     images: [{ url: "/og.jpg", width: 1280, height: 640, alt: "gbam!" }],
   },
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "gbam! Send naira. Gbam!",
     description:
-      "Money wey dey land gbam! A Solana-native, non-custodial stablecoin account with balances and spending in naira. Network fees are paid in SOL.",
+      "Money wey dey land gbam! A Solana-native, non-custodial stablecoin account with balances and spending in naira. Transfers are gasless, with fees sponsored through Privy.",
     images: ["/og.jpg"],
   },
 };

@@ -267,7 +267,7 @@ export function AirtimePanel({
           </div>
           <div className="flex min-w-0 items-start justify-between gap-2">
             <span className="shrink-0 text-ash-gray">2. Network fee</span>
-            <span className="min-w-0 break-words text-right font-medium text-deep-verdant">Paid in SOL · {activeOrder.relayer}</span>
+            <span className="min-w-0 break-words text-right font-medium text-deep-verdant">{activeOrder.feeSponsored ? "Sponsored through Privy" : `Paid in SOL · ${activeOrder.relayer}`}</span>
           </div>
           <div className="flex min-w-0 items-center justify-between gap-2">
             <span className="shrink-0 text-ash-gray">3. Paystack ref</span>
@@ -521,7 +521,7 @@ export function AirtimePanel({
               <ShieldCheck className="h-3.5 w-3.5 text-deep-verdant" />
               Network fee
             </span>
-            <span className="text-deep-verdant font-medium">Paid in SOL by sender</span>
+            <span className="text-deep-verdant font-medium">Gasless, sponsored through Privy</span>
           </div>
         </div>
       </div>

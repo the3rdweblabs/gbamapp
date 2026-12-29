@@ -2,6 +2,7 @@ import { PrivyClient, type User } from "@privy-io/node";
 import { readStore } from "@/lib/store";
 
 export interface PrivyLinkedWallet {
+  id?: string | null;
   address: string;
   chain_type: "solana";
   wallet_client_type?: string;
@@ -9,7 +10,7 @@ export interface PrivyLinkedWallet {
 
 let client: PrivyClient | null = null;
 
-function getPrivyClient(): PrivyClient {
+export function getPrivyClient(): PrivyClient {
   const appId = process.env.PRIVY_APP_ID;
   const appSecret = process.env.PRIVY_APP_SECRET;
   if (!appId || !appSecret) throw new Error("Privy server credentials are not configured.");
@@ -27,7 +28,7 @@ function readCookie(request: Request, name: string): string | null {
   return null;
 }
 
-function readAccessToken(request: Request): string | null {
+export function readAccessToken(request: Request): string | null {
   const bearer = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (bearer) return bearer;
   // Privy web sessions may also present the access token as a cookie.

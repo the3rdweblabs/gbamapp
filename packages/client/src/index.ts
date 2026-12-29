@@ -57,6 +57,61 @@ export function createGbamClient(options: GbamClientOptions) {
         walletResponseSchema.parse(value)
       );
     },
+    getFeatures() {
+      return requestJson(options, "/api/features", { method: "GET", cache: "no-store" }, (value) =>
+        value as { paystackDeposit?: boolean; gasSponsorship?: boolean }
+      );
+    },
+    resolveRecipient(name: string) {
+      return requestJson(
+        options,
+        `/api/sns/resolve?name=${encodeURIComponent(name)}`,
+        { method: "GET", cache: "no-store" },
+        (value) => value as { address: string; domain: string; error?: string }
+      );
+    },
+    quote(body: { amountNgn: number; type: "send"; asset: "USDC" | "USDG" | "cNGN"; recipient?: string; memo?: string }) {
+      return requestJson(options, "/api/quote", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }, (value) => value as { reference: string; amountUsdc: number; error?: string });
+    },
+    createSend(body: {
+      type: "send";
+      asset: "USDC" | "USDG" | "cNGN";
+      amountNgn: number;
+      reference: string;
+      recipient: string;
+      note?: string;
+    }) {
+      return requestJson(options, "/api/orders", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }, (value) => value as { order: { id: string } });
+    },
+    prepareSend(orderId: string) {
+      return requestJson(options, `/api/orders/${orderId}/prepare`, { method: "POST" }, (value) =>
+        value as { transaction: string; network: string }
+      );
+    },
+    sponsorSend(orderId: string, transaction: string) {
+      return requestJson(options, `/api/orders/${orderId}/sponsor`, {
+        method: "POST",
+        body: JSON.stringify({ transaction }),
+      }, (value) => value as { signature: string; feeSponsored?: boolean });
+    },
+    confirmSend(orderId: string, signature: string) {
+      return requestJson(options, `/api/orders/${orderId}/pay`, {
+        method: "POST",
+        body: JSON.stringify({ signature }),
+      }, (value) => value as { order: unknown });
+    },
+    claimHandle(handle: string) {
+      return requestJson(options, "/api/wallet/handle", {
+        method: "PATCH",
+        body: JSON.stringify({ handle }),
+      }, (value) => value);
+    },
   };
 }
 

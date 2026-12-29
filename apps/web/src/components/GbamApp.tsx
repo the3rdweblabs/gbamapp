@@ -258,14 +258,17 @@ export function GbamApp({ initialData, onSignOut }: { initialData: InitialGbamDa
 
   const usdcBal = wallet.balances.USDC ?? 0;
   const usdgBal = wallet.balances.USDG ?? 0;
+  const cngnBal = wallet.balances.cNGN ?? 0;
   const displayedStablecoin =
-    coinFilter === "USDC" ? usdcBal : coinFilter === "USDG" ? usdgBal : usdcBal + usdgBal;
+    coinFilter === "USDC" ? usdcBal : coinFilter === "USDG" ? usdgBal : coinFilter === "cNGN" ? cngnBal : usdcBal + usdgBal + cngnBal;
   const displayedNaira =
     coinFilter === "USDC"
       ? assetToNgn(usdcBal, rate, "USDC")
       : coinFilter === "USDG"
         ? assetToNgn(usdgBal, rate, "USDG")
-        : assetToNgn(usdcBal, rate, "USDC") + assetToNgn(usdgBal, rate, "USDG");
+        : coinFilter === "cNGN"
+          ? assetToNgn(cngnBal, rate, "cNGN")
+          : assetToNgn(usdcBal, rate, "USDC") + assetToNgn(usdgBal, rate, "USDG") + assetToNgn(cngnBal, rate, "cNGN");
 
   const filteredOrders = orders.filter((order) => {
     const isBill =
@@ -542,7 +545,7 @@ export function GbamApp({ initialData, onSignOut }: { initialData: InitialGbamDa
                 <p className="text-xs font-medium tracking-[0.01em] text-ash-gray">
                   Send naira. Gbam! <span aria-hidden="true">·</span> Money wey dey land gbam!{" "}
                   <span aria-hidden="true">·</span>{" "}
-                  <span className="text-deep-verdant">Network fees paid in SOL.</span>
+                  <span className="text-deep-verdant">Transfers are gasless. Fees are sponsored through Privy.</span>
                 </p>
 
                 <div className="inline-flex items-center gap-2 text-sm text-ash-gray pt-1">
@@ -577,7 +580,7 @@ export function GbamApp({ initialData, onSignOut }: { initialData: InitialGbamDa
                       {hideBalance
                         ? "••••"
                         : `${displayedStablecoin.toFixed(2)} ${
-                            coinFilter === "ALL" ? "USD (USDC + USDG)" : coinFilter
+                            coinFilter === "ALL" ? "USDC + USDG + cNGN" : coinFilter
                           }`}
                     </span>
                     <ChevronsUpDown className="h-3.5 w-3.5 text-ash-gray" />
@@ -590,8 +593,8 @@ export function GbamApp({ initialData, onSignOut }: { initialData: InitialGbamDa
                           {
                             id: "ALL",
                             label: "All Stablecoins",
-                            sub: "USDC + USDG combined",
-                            val: (usdcBal + usdgBal).toFixed(2),
+                            sub: "USDC + USDG + cNGN combined",
+                            val: (usdcBal + usdgBal + cngnBal).toFixed(2),
                           },
                           {
                             id: "USDC",
@@ -604,6 +607,12 @@ export function GbamApp({ initialData, onSignOut }: { initialData: InitialGbamDa
                             label: "USDG",
                             sub: "Available balance",
                             val: usdgBal.toFixed(2),
+                          },
+                          {
+                            id: "cNGN",
+                            label: "cNGN",
+                            sub: "Available balance",
+                            val: cngnBal.toFixed(2),
                           },
                         ] as const
                       ).map((opt) => (
@@ -663,9 +672,8 @@ export function GbamApp({ initialData, onSignOut }: { initialData: InitialGbamDa
                   </button>
                 </div>
 
-                {/* Network fee disclosure: the sender pays Solana fees in SOL */}
                 <div className="pt-1 flex flex-wrap items-center justify-center gap-2 text-xs text-ash-gray tabular-nums">
-                  <span className="text-deep-verdant font-medium">Network fee paid in SOL</span>
+                  <span className="text-deep-verdant font-medium">Gasless transfers, sponsored through Privy</span>
                   <span aria-hidden="true">·</span>
                   <span>1 USD = ₦{rate.midRateNgn.toLocaleString("en-NG")}</span>
                   <span aria-hidden="true">·</span>

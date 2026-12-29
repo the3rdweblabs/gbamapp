@@ -1,12 +1,12 @@
 # Gbam!
 
-Gbam! is a non-custodial Solana stablecoin wallet. Users hold USDC and USDG, see balances in naira, and send or receive with a wallet address or `@gbam.sol` handle. Network fees are paid in SOL from the user's own wallet.
+Gbam! is a non-custodial, gasless Solana stablecoin wallet. Users hold USDC, USDG, and cNGN, see balances in naira, and send or receive with a wallet address or `@gbam.sol` handle. Transfers are gasless. Fees are sponsored through Privy, so users do not need SOL.
 
 This repository is the monorepo for [the3rdweblabs/gbamapp](https://github.com/the3rdweblabs/gbamapp). The original hackathon app and the on-chain treasury program stay at [Da0xguy/gbam_dApp](https://github.com/Da0xguy/gbam_dApp).
 
 ## Credits
 
-Gbam! was originally built by [AY](https://github.com/Da0xguy) and [CYBWITHFLOURISH](https://x.com/cybwithflourish). The original hackathon repository and on-chain program remain at [Da0xguy/gbam_dApp](https://github.com/Da0xguy/gbam_dApp).
+Gbam! was originally built by [AY](https://x.com/Da0xguy) and [CYBWITHFLOURISH](https://x.com/cybwithflourish). The original hackathon repository and on-chain program remain at [Da0xguy/gbam_dApp](https://github.com/Da0xguy/gbam_dApp).
 
 ## What is in this repo
 
@@ -32,6 +32,26 @@ Set these to the old Privy app's values:
 `NEXT_PUBLIC_PRIVY_APP_ID` and `PRIVY_APP_ID` must be the same app ID. Mobile must use that same app ID in `EXPO_PUBLIC_PRIVY_APP_ID`, plus a Privy mobile app client ID in `EXPO_PUBLIC_PRIVY_CLIENT_ID`.
 
 If a different Privy app ID is used, users get a new embedded wallet and will not see their old balances.
+
+## Gas sponsorship
+
+Gbam uses Privy native gas sponsorship in App pays mode. A Privy-managed fee payer covers Solana network fees and recipient token-account rent. The app does not hold a fee-payer key.
+
+In the Privy dashboard:
+
+1. Open **Fee sponsorship**.
+2. Turn on **Sponsor gas fees**.
+3. Under supported chains, select **Solana Devnet**. Select **Solana** (mainnet) when you are ready for production.
+4. Allow transactions from the client if web sends should sponsor directly from the browser.
+5. Add Privy gas credits. Sponsored transfers are paid from the app's Privy gas credits.
+
+Web sends call `useSignAndSendTransaction` with `sponsor: true` when `NEXT_PUBLIC_GAS_SPONSORSHIP_ENABLED` is on. The server still verifies the confirmed transfer on-chain.
+
+`@privy-io/expo` does not expose `sponsor: true`. Mobile builds the same prepared transfer, then the API relays it to Privy with `sponsor: true` and the user's access token. The mobile app never contains a fee-payer key.
+
+Sponsored Solana transfers can be abused if a transaction closes a token account and refunds rent to the user. Gbam transfer builders never include `CloseAccount`, and the sponsor relay rejects any transaction that does. The API also rate-limits sponsored sends per account.
+
+If sponsorship is turned off, the sender pays the network fee in SOL.
 
 ## Setup
 
@@ -63,7 +83,8 @@ See `.env.example` for every variable name. Do not commit `.env` files or secret
 Important groups:
 
 - **Privy:** `NEXT_PUBLIC_PRIVY_APP_ID`, `PRIVY_APP_ID`, `PRIVY_APP_SECRET`. Use the same Privy app as the old deployment.
-- **Solana:** `SOLANA_NETWORK` (`devnet`, `testnet`, or `mainnet`) and optional `SOLANA_RPC_URL_*` / `SOLANA_USDC_MINT_*` / `SOLANA_USDG_MINT_*`.
+- **Solana:** `SOLANA_NETWORK` (`devnet`, `testnet`, or `mainnet`) and optional `SOLANA_RPC_URL_*` / `SOLANA_USDC_MINT_*` / `SOLANA_USDG_MINT_*` / `SOLANA_CNGN_MINT_*`.
+- **Gas sponsorship:** `NEXT_PUBLIC_GAS_SPONSORSHIP_ENABLED` defaults to on. Set it to `false` only if users should pay Solana fees in SOL.
 - **Pricing:** optional `TWELVE_DATA_API_KEY` and `COINGECKO_API_KEY`.
 - **Paystack deposits:** `PAYSTACK_DEPOSIT_ENABLED` defaults to off. Leave it unset. Paystack keys are only needed if the team later turns the flag on. Delivery from the old treasury program is not part of this app.
 - **Helius:** optional `HELIUS_WEBHOOK_AUTH_*`.

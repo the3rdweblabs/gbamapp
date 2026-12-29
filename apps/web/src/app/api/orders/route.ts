@@ -8,7 +8,9 @@ import {
 import { normalizeGbamHandle, resolveGbamHandleOrSns } from "@/lib/gbam-handles";
 import { readStore, writeStore } from "@/lib/store";
 import { getAuthenticatedAccount } from "@/lib/privy-server";
+import { parseStablecoinAsset } from "@gbam/core";
 import type { CarrierCode, OrderRecord, StablecoinAsset } from "@/lib/types";
+import { isGasSponsorshipEnabled } from "@/lib/features";
 
 const VALID_CARRIERS: CarrierCode[] = ["MTN", "AIRTEL", "GLO", "9MOBILE"];
 
@@ -68,7 +70,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const asset: StablecoinAsset = body.asset === "USDG" ? "USDG" : "USDC";
+    const asset: StablecoinAsset = parseStablecoinAsset(body.asset);
     const amountNgn = Number(body.amountNgn);
     if (!Number.isFinite(amountNgn) || amountNgn < 50 || amountNgn > 5_000_000) {
       return NextResponse.json(
@@ -88,7 +90,7 @@ export async function POST(request: NextRequest) {
     }
 
     const rate = await getNgnUsdRate();
-    if (!rate.isLiveSource || !rate.cryptoUpdatedAt || rate.midRateNgn <= 0) {
+    if (asset !== "cNGN" && (!rate.isLiveSource || !rate.cryptoUpdatedAt || rate.midRateNgn <= 0)) {
       return NextResponse.json({ error: "Live FX and stablecoin market pricing are unavailable. Try again shortly." }, { status: 503 });
     }
     const amountUsdc = ngnToAsset(amountNgn, rate, asset, true);
@@ -150,8 +152,8 @@ export async function POST(request: NextRequest) {
         rateNgnPerUsd: rate.effectiveRateNgn,
         bufferPct: rate.bufferPct,
         rateSource: rate.source,
-        feeSponsored: false,
-        relayer: "Sender wallet (SOL)",
+        feeSponsored: isGasSponsorshipEnabled(),
+        relayer: isGasSponsorshipEnabled() ? "Privy gas sponsorship" : "Sender wallet (SOL)",
         routeLabel,
         reference,
         idempotencyKey: `gbam_send_${reference}`,

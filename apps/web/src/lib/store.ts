@@ -86,5 +86,5 @@ export function getTotalStablecoinBalance(wallet: WalletProfile, filterAsset?: S
   if (filterAsset) {
     return Number((wallet.balances[filterAsset] ?? 0).toFixed(4));
   }
-  return Number(((wallet.balances.USDC ?? 0) + (wallet.balances.USDG ?? 0)).toFixed(4));
+  return Number(((wallet.balances.USDC ?? 0) + (wallet.balances.USDG ?? 0) + (wallet.balances.cNGN ?? 0)).toFixed(4));
 }

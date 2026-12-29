@@ -4,7 +4,7 @@ import { readStore, writeStore } from "./store";
 import type { SolanaNetwork, WalletProfile } from "./types";
 
 type LiveBalanceResult =
-  | { network: SolanaNetwork; status: "live"; balances: { SOL: number; USDC: number; USDG: number } }
+  | { network: SolanaNetwork; status: "live"; balances: { SOL: number; USDC: number; USDG: number; cNGN: number } }
   | { network: SolanaNetwork; status: "unavailable"; error: string };
 
 const BALANCE_CACHE_TTL_MS = 8_000;
@@ -29,15 +29,16 @@ async function readLiveWalletBalances(address: string): Promise<LiveBalanceResul
     if (!config.usdcMint) {
       throw new Error(`Set SOLANA_USDC_MINT_${config.network} to enable USDC balance lookup on ${config.network}.`);
     }
-    const [lamports, usdc, usdg] = await Promise.all([
+    const [lamports, usdc, usdg, cngn] = await Promise.all([
       solanaRpc<number>(config.rpcUrl, "gbam-balance", "getBalance", [address, { commitment: "confirmed" }], BALANCE_RPC_OPTIONS),
       getSplBalance(config.rpcUrl, address, config.usdcMint),
       getSplBalance(config.rpcUrl, address, config.usdgMint),
+      getSplBalance(config.rpcUrl, address, config.cngnMint),
     ]);
     return {
       network: config.network,
       status: "live" as const,
-      balances: { SOL: lamports / 1_000_000_000, USDC: usdc, USDG: usdg },
+      balances: { SOL: lamports / 1_000_000_000, USDC: usdc, USDG: usdg, cNGN: cngn },
     };
   } catch (error) {
     return {
@@ -75,12 +76,12 @@ export async function withLiveBalances(wallet: WalletProfile) {
     const store = readStore();
     const storedWallet = store.wallets[wallet.handle];
     if (storedWallet?.address === wallet.address) {
-      storedWallet.balances = { USDC: result.balances.USDC, USDG: result.balances.USDG };
+      storedWallet.balances = { USDC: result.balances.USDC, USDG: result.balances.USDG, cNGN: result.balances.cNGN };
       storedWallet.lastOnchainBalances = lastOnchainBalances;
       writeStore(store);
     }
     return {
-      wallet: { ...wallet, balances: { USDC: result.balances.USDC, USDG: result.balances.USDG }, lastOnchainBalances },
+      wallet: { ...wallet, balances: { USDC: result.balances.USDC, USDG: result.balances.USDG, cNGN: result.balances.cNGN }, lastOnchainBalances },
       network: result.network,
       balanceStatus: "live" as const,
       solBalance: result.balances.SOL,
@@ -92,7 +93,7 @@ export async function withLiveBalances(wallet: WalletProfile) {
     return {
       wallet: {
         ...wallet,
-        balances: { USDC: lastOnchainBalances.USDC, USDG: lastOnchainBalances.USDG },
+        balances: { USDC: lastOnchainBalances.USDC, USDG: lastOnchainBalances.USDG, cNGN: lastOnchainBalances.cNGN ?? 0 },
       },
       network: result.network,
       balanceStatus: "stale" as const,

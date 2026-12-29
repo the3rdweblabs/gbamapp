@@ -18,7 +18,7 @@ export type OrderType =
   | "crosschain"
   | "nqr";
 
-export type StablecoinAsset = "USDC" | "USDG";
+export type StablecoinAsset = "USDC" | "USDG" | "cNGN";
 export type SolanaNetwork = "mainnet" | "devnet" | "testnet";
 
 export type SigningMode =
@@ -131,11 +131,13 @@ export interface WalletProfile {
   balances: {
     USDC: number;
     USDG: number;
+    cNGN?: number;
   };
   lastOnchainBalances?: {
     network: SolanaNetwork;
     USDC: number;
     USDG: number;
+    cNGN?: number;
     SOL: number;
     observedAt: string;
   };

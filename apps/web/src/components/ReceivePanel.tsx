@@ -96,7 +96,7 @@ export function ReceivePanel({
         </div>
 
         <div className="inline-flex p-1 rounded-full bg-subtle gap-1 shrink-0">
-          {(["USDC", "USDG"] as const).map((coin) => (
+          {(["USDC", "USDG", "cNGN"] as const).map((coin) => (
             <button
               key={coin}
               type="button"
