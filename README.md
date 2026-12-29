@@ -10,7 +10,7 @@ Gbam! was originally built by [AY](https://x.com/Da0xguy) and [CYBWITHFLOURISH](
 
 ## What is in this repo
 
-- `apps/web`: Next.js 16 wallet app and API routes, moved from the old repo with the same UI and behaviour, minus Kora fee claims. Paystack naira deposits are behind `PAYSTACK_DEPOSIT_ENABLED` and stay off by default.
+- `apps/web`: Next.js 16 wallet app and API routes, moved from the old repo with the same UI and behaviour. Paystack naira deposits are behind `PAYSTACK_DEPOSIT_ENABLED` and stay off by default.
 - `apps/mobile`: Expo SDK 58 Android wallet with Privy embedded wallets only. Application ID: `apps.the3rdweblabs.gbamapp`.
 - `packages/core`: shared types, formatters, cluster defaults, Solana Pay helpers, handle helpers, transfer encoding, and zod schemas.
 - `packages/client`: typed client for the web API. Mobile sends the Privy access token as `Authorization: Bearer`.
