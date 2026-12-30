@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { useEmbeddedSolanaWallet, usePrivy } from "@privy-io/expo";
 import { Redirect, useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Logo } from "@/components/Logo";
-import { ErrorText, Field, Muted, PrimaryButton, Title } from "@/components/ui";
+import { ErrorText, Muted, PrimaryButton, Title } from "@/components/ui";
 import { friendlyError } from "@/lib/errors";
 import { useWalletSession } from "@/lib/wallet-session";
 
@@ -15,6 +16,7 @@ export default function OnboardingScreen() {
   const [handle, setHandle] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     if (!user || solanaAddress || !solanaWallet.create) return;
@@ -60,8 +62,8 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <View className="flex-1 items-center justify-center bg-canvas px-5">
-      <View className="w-full max-w-lg rounded-xl border border-border bg-surface p-7">
+    <View className="flex-1 items-center justify-center bg-canvas px-5" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
+      <View className="w-full max-w-lg rounded-3xl border border-border bg-surface p-7">
         <View className="flex-row items-center justify-between">
           <Logo width={96} />
           <Text onPress={() => void logout()} className="text-sm text-ash-gray">Sign out</Text>
@@ -73,11 +75,11 @@ export default function OnboardingScreen() {
         <View className="mt-2">
           <Muted>Choose your gbam! payment handle. If you skip, we will create one for you and you can claim a custom handle once later from the account menu.</Muted>
         </View>
-        <View className="mt-5 rounded-lg bg-subtle p-4">
+        <View className="mt-5 rounded-2xl bg-subtle p-4">
           {solanaAddress ? (
             <>
               <Text className="text-xs text-ash-gray">Privy Solana wallet</Text>
-              <Text className="mt-1 font-mono text-xs text-ink">{solanaAddress}</Text>
+              <Text className="mt-1 font-mono text-ink" style={{ fontSize: 11, lineHeight: 16 }}>{solanaAddress}</Text>
             </>
           ) : (
             <Muted>Your Privy account is ready. Create its Solana wallet to finish setup.</Muted>
@@ -92,10 +94,8 @@ export default function OnboardingScreen() {
         ) : (
           <View className="mt-5 gap-3">
             <Text className="text-sm font-medium text-ink">Your gbam! handle <Text className="font-normal text-ash-gray">(optional)</Text></Text>
-            <View className="flex-row items-center rounded-lg border border-border bg-canvas">
-              <View className="flex-1">
-                <Field value={handle} onChangeText={setHandle} autoCapitalize="none" placeholder="yourname" maxLength={20} />
-              </View>
+            <View className="flex-row items-center rounded-md border border-border bg-canvas">
+              <TextInput value={handle} onChangeText={setHandle} autoCapitalize="none" placeholder="yourname" placeholderTextColor="#8e8e93" maxLength={20} className="min-h-12 flex-1 bg-transparent px-4 text-sm text-ink" />
               <Text className="pr-4 text-sm text-ash-gray">@gbam.sol</Text>
             </View>
             <Muted>Use 3-20 letters, numbers, hyphens, or underscores. This is your gbam! alias, not a paid or registered SNS name.</Muted>

@@ -6,7 +6,10 @@ const user = signedOut
   ? null
   : {
       id: "did:privy:preview",
-      linked_accounts: [{ type: "wallet", chain_type: "solana", address: "BaPP4FmY5WDcCoQmyZMPvUQHrx4RreNUrwvv3MPR1iyF" }],
+      linked_accounts: [
+        { type: "email", address: "owner@example.com" },
+        { type: "wallet", chain_type: "solana", address: "BaPP4FmY5WDcCoQmyZMPvUQHrx4RreNUrwvv3MPR1iyF" },
+      ],
     };
 
 const wallets = signedOut
@@ -35,6 +38,13 @@ export function usePrivy() {
 
 export function useEmbeddedSolanaWallet() {
   return embedded;
+}
+
+export function useLinkEmail() {
+  return {
+    sendCode: async () => undefined,
+    linkWithCode: async () => undefined,
+  };
 }
 
 export function useLoginWithEmail() {

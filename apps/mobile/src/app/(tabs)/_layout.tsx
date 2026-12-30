@@ -1,9 +1,11 @@
 import { Tabs } from "expo-router";
 import { CreditCard, Home, Landmark, Smartphone, Sprout } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeMode } from "@/lib/theme";
 
 export default function TabsLayout() {
   const { dark } = useThemeMode();
+  const insets = useSafeAreaInsets();
   const ink = dark ? "#ffffff" : "#0a0a0a";
   const ash = dark ? "#9a9a9a" : "#6b6b6b";
   return (
@@ -15,7 +17,8 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: dark ? "#111114" : "#ffffff",
           borderTopColor: dark ? "#232329" : "#e6e6e8",
-          height: 64,
+          height: 64 + insets.bottom,
+          paddingBottom: insets.bottom,
         },
         tabBarLabelStyle: { fontSize: 11 },
       }}

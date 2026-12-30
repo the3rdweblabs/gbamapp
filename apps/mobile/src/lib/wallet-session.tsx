@@ -50,9 +50,9 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
     }
     if (process.env.EXPO_PUBLIC_SCREENSHOT_PREVIEW === "1") {
       const wallet = {
-        handle: "iamsamclak",
-        publicHandle: "iamsamclak",
-        publicHandleChangeUsed: false,
+        handle: "iamsamclak@gbam.sol",
+        publicHandle: "iamsamclak@gbam.sol",
+        publicHandleChangeUsed: true,
         snsSubdomain: "iamsamclak.gbam.sol",
         address: "BaPP4FmY5WDcCoQmyZMPvUQHrx4RreNUrwvv3MPR1iyF",
         displayName: "iamsamclak",
@@ -69,8 +69,8 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
         updatedAt: new Date().toISOString(),
         isLiveSource: true,
       };
-      setSession({ needsOnboarding: process.env.EXPO_PUBLIC_PREVIEW_ONBOARDING === "1", wallet, rate, orders: [], solBalance: 0.179, network: "devnet", balanceStatus: "live", nairaBalance: 0 });
-      setWalletData({ wallet, rate, orders: [], solBalance: 0.179, network: "devnet", balanceStatus: "live", nairaBalance: 0 });
+      setSession({ needsOnboarding: process.env.EXPO_PUBLIC_PREVIEW_ONBOARDING === "1", wallet, rate, orders: [], solBalance: 0.179, network: "devnet", balanceStatus: "live", nairaBalance: 0, agentPasses: [], paymentRequests: [] } as SessionResponse);
+      setWalletData({ wallet, rate, orders: [], solBalance: 0.179, network: "devnet", balanceStatus: "live", nairaBalance: 0, agentPasses: [], paymentRequests: [] } as WalletResponse);
       setLoading(false);
       return;
     }

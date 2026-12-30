@@ -7,6 +7,7 @@ import { Field, Muted } from "@/components/ui";
 import { friendlyError } from "@/lib/errors";
 import { useWalletSession } from "@/lib/wallet-session";
 import { usePrivy } from "@privy-io/expo";
+import { usePalette } from "@/lib/colors";
 
 type AgentPass = { id: string; name: string; dailyLimitNgn: number; spentTodayUsdc?: number; status?: string; asset?: string };
 type PaymentRequest = { id: string; fromHandle: string; amountNgn: number; note?: string; status?: string; createdAt?: string };
@@ -15,6 +16,7 @@ export default function EarnScreen() {
   const { logout } = usePrivy();
   const { client, walletData, session, refresh } = useWalletSession();
   const wallet = walletData?.wallet ?? session?.wallet;
+  const palette = usePalette();
   const rate = walletData?.rate ?? session?.rate;
   const [swapFrom, setSwapFrom] = useState<"USDC" | "USDG">("USDC");
   const [swapNgn, setSwapNgn] = useState("10000");
@@ -23,8 +25,8 @@ export default function EarnScreen() {
   const [reqAmount, setReqAmount] = useState("8000");
   const [reqNote, setReqNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const passes = ((walletData as { agentPasses?: AgentPass[] } | null)?.agentPasses ?? []) as AgentPass[];
-  const requests = ((walletData as { paymentRequests?: PaymentRequest[] } | null)?.paymentRequests ?? []) as PaymentRequest[];
+  const passes = ((walletData as { agentPasses?: AgentPass[] } | null)?.agentPasses ?? (session as { agentPasses?: AgentPass[] } | null)?.agentPasses ?? []) as AgentPass[];
+  const requests = ((walletData as { paymentRequests?: PaymentRequest[] } | null)?.paymentRequests ?? (session as { paymentRequests?: PaymentRequest[] } | null)?.paymentRequests ?? []) as PaymentRequest[];
   const usdc = wallet?.balances.USDC ?? 0;
   const usdg = wallet?.balances.USDG ?? 0;
   const apy = typeof wallet?.yieldApyPct === "number" ? wallet.yieldApyPct : 0;
@@ -45,23 +47,25 @@ export default function EarnScreen() {
   return (
     <View className="flex-1 bg-canvas">
       <AppHeader onSignOut={() => void logout()} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32, gap: 16 }}>
-        <Text className="text-[32px] tracking-tight text-ink">Earn, Agent Passes & Requests</Text>
-        <Muted>Rebalance between USDC and USDG, monitor idle yield, and manage on-chain Agent Pass spend limits.</Muted>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 32, gap: 32 }}>
+        <View>
+          <Text className="text-ink" style={{ fontSize: 32, lineHeight: 48, letterSpacing: -0.96 }}>Earn, Agent Passes & Requests</Text>
+          <Text className="mt-1 text-sm text-ash-gray" style={{ lineHeight: 20 }}>Rebalance between USDC and USDG, monitor idle yield, and manage on-chain Agent Pass spend limits.</Text>
+        </View>
         {error ? <Text className="text-xs text-red-600">{error}</Text> : null}
 
         <View className="gap-4 rounded-xl bg-surface p-6">
           <View className="flex-row items-start justify-between">
             <View>
               <Text className="text-xs text-ash-gray">Idle balance yield (Preview)</Text>
-              <Text className="mt-1 text-3xl text-ink">{apy.toFixed(2)}% APY</Text>
+              <Text className="mt-1 text-ink" style={{ fontSize: 30, lineHeight: 36, letterSpacing: -0.9 }}>{apy.toFixed(2)}% APY</Text>
             </View>
             <Shield color="#15846e" size={20} />
           </View>
-          <Text className="text-sm leading-6 text-ash-gray">
-            Your combined {totalUsd.toFixed(2)} USDC + USDG earns an estimated {formatNgn(annual)}/year while remaining spendable anytime in ₦.
+          <Text className="text-sm text-ash-gray" style={{ lineHeight: 22.75 }}>
+            Your combined {totalUsd.toFixed(2)} USDC + USDG earns an estimated <Text className="font-medium text-ink">{formatNgn(annual)}/year</Text> while remaining spendable anytime in ₦.
           </Text>
-          <View className="gap-1 rounded-lg bg-subtle p-4">
+          <View className="gap-1 rounded-lg p-4" style={{ backgroundColor: palette.dark ? "rgba(26,26,31,0.7)" : "rgba(239,239,239,0.7)" }}>
             <View className="flex-row justify-between"><Text className="text-xs text-ash-gray">USDC</Text><Text className="font-mono text-xs text-ink">{usdc.toFixed(2)}</Text></View>
             <View className="flex-row justify-between"><Text className="text-xs text-ash-gray">USDG</Text><Text className="font-mono text-xs text-ink">{usdg.toFixed(2)}</Text></View>
           </View>
@@ -74,7 +78,7 @@ export default function EarnScreen() {
               <Text className="mt-1 text-xl text-ink">Swap {swapFrom} → {swapFrom === "USDC" ? "USDG" : "USDC"}</Text>
             </View>
             <Pressable onPress={() => setSwapFrom((value) => (value === "USDC" ? "USDG" : "USDC"))} className="h-10 w-10 items-center justify-center rounded-full bg-subtle">
-              <ArrowLeftRight color="#0a0a0a" size={16} />
+              <ArrowLeftRight color={palette.ink} size={16} />
             </Pressable>
           </View>
           <Text className="text-xs text-ash-gray">Amount to convert (₦ value)</Text>

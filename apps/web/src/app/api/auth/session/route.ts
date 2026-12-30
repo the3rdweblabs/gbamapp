@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "This account is linked to a different wallet." }, { status: 409 });
       }
       if (requestedHandle && requestedHandle !== (existingWallet.publicHandle ?? existingWallet.handle)) {
-        return NextResponse.json({ error: "Your account is already set up. You can claim a handle once in Settings if you skipped it." }, { status: 409 });
+        return NextResponse.json({ error: "Your account is already set up. You can claim a handle once from the account menu if you skipped it." }, { status: 409 });
       }
       if (snsDomain) {
         existing.snsDomain = snsDomain;

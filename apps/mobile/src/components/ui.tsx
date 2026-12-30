@@ -1,16 +1,18 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, TextInput, View, type TextInputProps } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export function Screen({ children }: { children: ReactNode }) {
-  return <View className="flex-1 bg-canvas px-5 pt-14">{children}</View>;
+  const insets = useSafeAreaInsets();
+  return <View className="flex-1 bg-canvas px-5" style={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16 }}>{children}</View>;
 }
 
 export function Title({ children }: { children: ReactNode }) {
-  return <Text className="font-medium text-[32px] tracking-tight text-ink">{children}</Text>;
+  return <Text className="font-medium text-ink" style={{ fontSize: 32, lineHeight: 48, letterSpacing: -0.96 }}>{children}</Text>;
 }
 
 export function Muted({ children }: { children: ReactNode }) {
-  return <Text className="text-sm leading-5 text-ash-gray">{children}</Text>;
+  return <Text className="text-sm leading-6 text-ash-gray">{children}</Text>;
 }
 
 export function Card({ children }: { children: ReactNode }) {
@@ -41,12 +43,12 @@ export function PrimaryButton({
   );
 }
 
-export function Field(props: TextInputProps) {
+export function Field({ className, ...props }: TextInputProps & { className?: string }) {
   return (
     <TextInput
       placeholderTextColor="#8e8e93"
       {...props}
-      className="min-h-12 rounded-lg border border-border bg-surface px-4 text-sm text-ink"
+      className={className ?? "min-h-12 rounded-lg border border-border bg-canvas px-4 text-sm text-ink"}
     />
   );
 }

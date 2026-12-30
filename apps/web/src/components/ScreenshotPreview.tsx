@@ -6,9 +6,9 @@ import { GbamLogo } from "@/components/GbamLogo";
 import type { RateInfo, WalletProfile } from "@/lib/types";
 
 const wallet: WalletProfile = {
-  handle: "iamsamclak",
-  publicHandle: "iamsamclak",
-  publicHandleChangeUsed: false,
+  handle: "iamsamclak@gbam.sol",
+  publicHandle: "iamsamclak@gbam.sol",
+  publicHandleChangeUsed: true,
   snsSubdomain: "iamsamclak.gbam.sol",
   displayName: "iamsamclak",
   email: "owner@example.com",

@@ -5,11 +5,12 @@ import { useThemeMode } from "@/lib/theme";
 
 export function Logo({ width = 108 }: { width?: number }) {
   const { dark } = useThemeMode();
+  const height = width / 3.38;
   return (
     <View>
       <Image
         source={dark ? wordmarkWhite : wordmarkBlack}
-        style={{ width, height: width / 3.38 }}
+        style={{ width, height }}
         resizeMode="contain"
         accessibilityLabel="gbam!"
       />

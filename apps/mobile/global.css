@@ -17,6 +17,28 @@
   --color-saffron-text: #8f5c00;
 }
 
+.font-medium {
+  font-family: PlusJakartaSans_500Medium !important;
+}
+.font-semibold {
+  font-family: PlusJakartaSans_600SemiBold !important;
+}
+.font-bold {
+  font-family: PlusJakartaSans_700Bold !important;
+}
+
+input,
+textarea {
+  outline: none !important;
+}
+
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
 .dark {
   --color-canvas: #000000;
   --color-surface: #111114;

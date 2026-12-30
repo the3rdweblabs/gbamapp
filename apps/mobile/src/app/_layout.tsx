@@ -12,14 +12,53 @@ import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PRIVY_APP_ID, PRIVY_CLIENT_ID } from "@/lib/env";
+import { SheetProvider } from "@/lib/sheets";
 import { WalletSessionProvider } from "@/lib/wallet-session";
 import { ThemeProvider, useThemeMode } from "@/lib/theme";
 import { Logo } from "@/components/Logo";
+import { SheetHost } from "@/components/SheetHost";
 import { Muted, Screen, Title } from "@/components/ui";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+function jakartaFamily(style: StyleProp<TextStyle>) {
+  const flat = StyleSheet.flatten(style) ?? {};
+  if (typeof flat.fontFamily === "string" && flat.fontFamily.includes("JetBrains")) return flat.fontFamily;
+  const weight = String(flat.fontWeight ?? "400");
+  if (weight === "700" || weight === "bold") return "PlusJakartaSans_700Bold";
+  if (weight === "600" || weight === "semibold") return "PlusJakartaSans_600SemiBold";
+  if (weight === "500" || weight === "medium") return "PlusJakartaSans_500Medium";
+  return "PlusJakartaSans_400Regular";
+}
+
+let jakartaApplied = false;
+
+function applyJakarta(Component: typeof Text | typeof TextInput) {
+  const target = Component as (typeof Text | typeof TextInput) & {
+    defaultProps?: { style?: StyleProp<TextStyle> };
+    render?: (props: { style?: StyleProp<TextStyle> }, ref: unknown) => unknown;
+  };
+  const forward = target as typeof target & { type?: { render?: (props: { style?: StyleProp<TextStyle> }, ref: unknown) => unknown } };
+  const renderer = target.render ?? forward.type?.render;
+  if (renderer) {
+    const original = renderer.bind(target.render ? target : forward.type);
+    const patched = (props: { style?: StyleProp<TextStyle> }, ref: unknown) => original({ ...props, style: [{ fontFamily: jakartaFamily(props.style) }, props.style] }, ref);
+    if (target.render) target.render = patched;
+    else if (forward.type) forward.type.render = patched;
+    return;
+  }
+  target.defaultProps = { ...target.defaultProps, style: { fontFamily: "PlusJakartaSans_400Regular" } };
+}
+
+function applyJakartaOnce() {
+  if (jakartaApplied) return;
+  jakartaApplied = true;
+  applyJakarta(Text);
+  applyJakarta(TextInput);
+}
 
 function NotConfiguredScreen() {
   return (
@@ -54,36 +93,42 @@ export default function RootLayout() {
 
   if (!fontsLoaded) return null;
 
-  const textDefaults = Text as typeof Text & { defaultProps?: { style?: object } };
-  textDefaults.defaultProps = { ...textDefaults.defaultProps, style: { fontFamily: "PlusJakartaSans_400Regular" } };
-  const inputDefaults = TextInput as typeof TextInput & { defaultProps?: { style?: object } };
-  inputDefaults.defaultProps = { ...inputDefaults.defaultProps, style: { fontFamily: "PlusJakartaSans_400Regular" } };
+  applyJakartaOnce();
 
   if (!PRIVY_APP_ID || !PRIVY_CLIENT_ID) {
     return (
-      <View className="flex-1 bg-canvas">
-        <StatusBar style="dark" />
-        <NotConfiguredScreen />
-      </View>
+      <SafeAreaProvider>
+        <View className="flex-1 bg-canvas">
+          <StatusBar style="dark" />;
+          <NotConfiguredScreen />
+        </View>
+      </SafeAreaProvider>
     );
   }
 
   return (
-    <ThemeProvider>
-      <PrivyProvider
-        appId={PRIVY_APP_ID}
-        clientId={PRIVY_CLIENT_ID}
-        config={{
-          embedded: {
-            solana: { createOnLogin: "users-without-wallets" },
-          },
-        }}
-      >
-        <WalletSessionProvider>
-          <ThemedStatusBar />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }} />
-        </WalletSessionProvider>
-      </PrivyProvider>
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <PrivyProvider
+          appId={PRIVY_APP_ID}
+          clientId={PRIVY_CLIENT_ID}
+          config={{
+            embedded: {
+              solana: { createOnLogin: "users-without-wallets" },
+            },
+          }}
+        >
+          <WalletSessionProvider>
+            <SheetProvider>
+              <ThemedStatusBar />
+              <View className="flex-1 bg-canvas">
+                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }} />
+                <SheetHost />
+              </View>
+            </SheetProvider>
+          </WalletSessionProvider>
+        </PrivyProvider>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }

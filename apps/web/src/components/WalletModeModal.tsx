@@ -25,6 +25,7 @@ export function WalletModeModal({
     user?.google ? `Google · ${user.google.email}` : null,
     user?.apple ? `Apple · ${user.apple.email}` : null,
   ].filter((method): method is string => Boolean(method));
+  if (methods.length === 0 && wallet.email) methods.push(`Email · ${wallet.email}`);
 
   async function copyAddress() {
     await navigator.clipboard.writeText(wallet.address);
@@ -71,7 +72,7 @@ export function WalletModeModal({
             {methods.map((method) => <li key={method} className="flex min-w-0 items-start gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-deep-verdant" /><span className="min-w-0 break-all">{method}</span></li>)}
             {methods.length === 0 && <li>Privy authenticated account</li>}
           </ul>
-          {!user?.email && <button type="button" onClick={linkEmail} className="mt-3 text-xs font-medium text-electric-iris hover:underline">Link an email address</button>}
+          {!user?.email && !wallet.email && <button type="button" onClick={linkEmail} className="mt-3 text-xs font-medium text-electric-iris hover:underline">Link an email address</button>}
         </div>
 
         <div className="space-y-2 rounded-2xl border border-border p-4">

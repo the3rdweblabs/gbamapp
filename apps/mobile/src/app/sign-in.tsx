@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { useLoginWithEmail, useLoginWithOAuth, usePrivy } from "@privy-io/expo";
 import { Redirect } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Logo } from "@/components/Logo";
 import { ErrorText, Field } from "@/components/ui";
 import { API_URL_CONFIGURED } from "@/lib/env";
@@ -20,6 +21,7 @@ export default function SignInScreen() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<"google" | "apple" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const insets = useSafeAreaInsets();
 
   if (user) return <Redirect href="/" />;
 
@@ -55,7 +57,7 @@ export default function SignInScreen() {
   const oauthError = state.status === "error" ? friendlyError(state.error, "Sign-in failed.") : null;
 
   return (
-    <View className="flex-1 items-center justify-center bg-canvas px-5">
+    <View className="flex-1 items-center justify-center bg-canvas px-5" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
       <View className="w-full max-w-md rounded-xl border border-border bg-surface p-7">
         <Logo width={102} />
         <Text className="mt-8 text-3xl font-medium tracking-tight text-ink">Sign in to your wallet</Text>

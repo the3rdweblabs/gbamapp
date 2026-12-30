@@ -1,7 +1,6 @@
 import { ScrollView, Text, View } from "react-native";
 import { Smartphone } from "lucide-react-native";
 import { AppHeader } from "@/components/AppHeader";
-import { Muted } from "@/components/ui";
 import { usePrivy } from "@privy-io/expo";
 
 export default function BillsScreen() {
@@ -9,11 +8,13 @@ export default function BillsScreen() {
   return (
     <View className="flex-1 bg-canvas">
       <AppHeader onSignOut={() => void logout()} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32, gap: 16 }}>
-        <Text className="text-[32px] tracking-tight text-ink">Airtime & Bills</Text>
-        <Muted>Pay for airtime, data, and bills from your stablecoin balance.</Muted>
-        <View className="flex-row items-start gap-4 rounded-xl bg-surface p-6">
-          <View className="h-12 w-12 items-center justify-center rounded-lg bg-electric-iris/10">
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 32, gap: 24 }}>
+        <View>
+          <Text className="text-ink" style={{ fontSize: 32, lineHeight: 48, letterSpacing: -0.96 }}>Airtime & Bills</Text>
+          <Text className="mt-1 text-sm text-ash-gray" style={{ lineHeight: 20 }}>Pay for airtime, data, and bills from your stablecoin balance.</Text>
+        </View>
+        <View className="flex-row items-start gap-4 rounded-xl bg-surface p-6" style={{ shadowColor: "#000", shadowOpacity: 0.045, shadowRadius: 16, shadowOffset: { width: 0, height: 2 }, elevation: 1 }}>
+          <View className="h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: "rgba(128,82,255,0.10)" }}>
             <Smartphone color="#8052ff" size={20} />
           </View>
           <View className="min-w-0 flex-1">
