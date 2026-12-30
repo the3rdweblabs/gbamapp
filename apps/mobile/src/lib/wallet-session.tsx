@@ -3,6 +3,8 @@ import { useEmbeddedSolanaWallet, usePrivy } from "@privy-io/expo";
 import { createGbamClient, type GbamClient } from "@gbam/client";
 import type { SessionResponse, WalletResponse } from "@gbam/core";
 import { API_URL, API_URL_CONFIGURED } from "@/lib/env";
+import { friendlyError } from "@/lib/errors";
+import { solanaAddressFromUser } from "@/lib/wallet-address";
 
 type WalletSessionValue = {
   client: GbamClient;
@@ -33,7 +35,12 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
     [getAccessToken]
   );
 
-  const solanaAddress = solanaWallet.wallets?.[0]?.address ?? session?.linkedWallets?.[0]?.address ?? null;
+  const solanaAddress =
+    solanaWallet.wallets?.[0]?.address ??
+    solanaAddressFromUser(user) ??
+    session?.wallet?.address ??
+    session?.linkedWallets?.[0]?.address ??
+    null;
 
   const refresh = useCallback(async () => {
     if (!user) {
@@ -42,7 +49,7 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (!API_URL_CONFIGURED) {
-      setError("Set EXPO_PUBLIC_API_URL to the web app origin. The app is using the placeholder https://api.example.invalid.");
+      setError("This build is not configured. Set the Gbam API URL and rebuild.");
       return;
     }
     setLoading(true);
@@ -52,11 +59,21 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
       setSession(nextSession);
       if (!nextSession.needsOnboarding && !nextSession.needsWallet) {
         setWalletData(await client.getWallet());
+      } else if (nextSession.wallet) {
+        setWalletData({
+          wallet: nextSession.wallet,
+          nairaBalance: nextSession.nairaBalance,
+          solBalance: nextSession.solBalance,
+          network: nextSession.network,
+          balanceStatus: nextSession.balanceStatus,
+          rate: nextSession.rate,
+          orders: nextSession.orders,
+        });
       } else {
         setWalletData(null);
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not load your wallet.");
+      setError(friendlyError(cause, "Could not load your wallet. Try again."));
     } finally {
       setLoading(false);
     }

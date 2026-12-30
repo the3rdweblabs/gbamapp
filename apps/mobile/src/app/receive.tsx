@@ -10,8 +10,8 @@ import { useWalletSession } from "@/lib/wallet-session";
 
 export default function ReceiveScreen() {
   const router = useRouter();
-  const { walletData } = useWalletSession();
-  const wallet = walletData?.wallet;
+  const { walletData, session, solanaAddress } = useWalletSession();
+  const wallet = walletData?.wallet ?? session?.wallet ?? (solanaAddress ? { address: solanaAddress, handle: "wallet", publicHandle: undefined } : null);
   const [asset, setAsset] = useState<"USDC" | "USDG" | "cNGN">("USDC");
   const [amountNgn, setAmountNgn] = useState("");
   const network = walletData?.network ?? "devnet";

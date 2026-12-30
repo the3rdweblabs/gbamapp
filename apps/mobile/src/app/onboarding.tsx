@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { useEmbeddedSolanaWallet, usePrivy } from "@privy-io/expo";
 import { Redirect, useRouter } from "expo-router";
-import { colors, spacing } from "@gbam/theme";
 import { Logo } from "@/components/Logo";
-import { Field, Muted, PrimaryButton, Screen, Title } from "@/components/ui";
+import { ErrorText, Field, Muted, PrimaryButton, Title } from "@/components/ui";
+import { friendlyError } from "@/lib/errors";
 import { useWalletSession } from "@/lib/wallet-session";
 
 export default function OnboardingScreen() {
@@ -16,6 +16,13 @@ export default function OnboardingScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    if (!user || solanaAddress || !solanaWallet.create) return;
+    void solanaWallet.create().catch((cause) => {
+      setError(friendlyError(cause, "Could not create a Solana wallet. Enable Solana embedded wallets in the Privy dashboard."));
+    });
+  }, [user, solanaAddress, solanaWallet]);
+
   if (!user) return <Redirect href="/sign-in" />;
 
   async function createWallet() {
@@ -25,7 +32,7 @@ export default function OnboardingScreen() {
       await solanaWallet.create?.();
       await refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not create a Solana wallet.");
+      setError(friendlyError(cause, "Could not create a Solana wallet. Enable Solana embedded wallets in the Privy dashboard."));
     } finally {
       setBusy(false);
     }
@@ -46,38 +53,62 @@ export default function OnboardingScreen() {
       await refresh();
       router.replace("/(tabs)");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not create your account.");
+      setError(friendlyError(cause, "Could not create your account."));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <Screen>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-        <Logo width={120} />
-        <Text onPress={() => void logout()} style={{ color: colors.ashGray }}>Sign out</Text>
-      </View>
-      <Text style={{ marginTop: spacing.xl, color: colors.electricIris, fontWeight: "600", fontSize: 12 }}>ACCOUNT SETUP</Text>
-      <Title>Make this wallet yours</Title>
-      <Muted>Choose your gbam! payment handle. If you skip, we will create one for you and you can claim a custom handle once later in Settings.</Muted>
-      <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
-        <Muted>{solanaAddress ? `Privy Solana wallet ${solanaAddress}` : "Your Privy account is ready. Create its Solana wallet to finish setup."}</Muted>
+    <View className="flex-1 items-center justify-center bg-canvas px-5">
+      <View className="w-full max-w-lg rounded-xl border border-border bg-surface p-7">
+        <View className="flex-row items-center justify-between">
+          <Logo width={96} />
+          <Text onPress={() => void logout()} className="text-sm text-ash-gray">Sign out</Text>
+        </View>
+        <Text className="mt-8 text-xs font-semibold uppercase tracking-wide text-electric-iris">Account setup</Text>
+        <View className="mt-2">
+          <Title>Make this wallet yours</Title>
+        </View>
+        <View className="mt-2">
+          <Muted>Choose your gbam! payment handle. If you skip, we will create one for you and you can claim a custom handle once later in Settings.</Muted>
+        </View>
+        <View className="mt-5 rounded-lg bg-subtle p-4">
+          {solanaAddress ? (
+            <>
+              <Text className="text-xs text-ash-gray">Privy Solana wallet</Text>
+              <Text className="mt-1 font-mono text-xs text-ink">{solanaAddress}</Text>
+            </>
+          ) : (
+            <Muted>Your Privy account is ready. Create its Solana wallet to finish setup.</Muted>
+          )}
+        </View>
         {!solanaAddress ? (
-          <PrimaryButton label={busy ? "Creating Solana wallet..." : "Create Solana wallet"} onPress={() => void createWallet()} disabled={busy} />
+          <View className="mt-5 gap-3">
+            {error ? <ErrorText>{error}</ErrorText> : null}
+            <PrimaryButton label={busy ? "Creating Solana wallet..." : "Create Solana wallet"} onPress={() => void createWallet()} disabled={busy} tone="iris" />
+            <Muted>If wallet creation fails, enable Solana embedded wallets in the Privy dashboard and try again.</Muted>
+          </View>
         ) : (
-          <>
-            <Field value={handle} onChangeText={setHandle} autoCapitalize="none" placeholder="yourname" maxLength={20} />
+          <View className="mt-5 gap-3">
+            <Text className="text-sm font-medium text-ink">Your gbam! handle <Text className="font-normal text-ash-gray">(optional)</Text></Text>
+            <View className="flex-row items-center rounded-lg border border-border bg-canvas">
+              <View className="flex-1">
+                <Field value={handle} onChangeText={setHandle} autoCapitalize="none" placeholder="yourname" maxLength={20} />
+              </View>
+              <Text className="pr-4 text-sm text-ash-gray">@gbam.sol</Text>
+            </View>
             <Muted>Use 3-20 letters, numbers, hyphens, or underscores. This is your gbam! alias, not a paid or registered SNS name.</Muted>
+            {error ? <ErrorText>{error}</ErrorText> : null}
             <PrimaryButton
               label={busy ? "Setting up..." : handle.trim() ? "Claim handle and continue" : "Continue with a generated handle"}
               onPress={() => void finish()}
               disabled={busy}
+              tone="iris"
             />
-          </>
+          </View>
         )}
-        {error ? <Text style={{ color: "#b42318" }}>{error}</Text> : null}
       </View>
-    </Screen>
+    </View>
   );
 }

@@ -36,7 +36,11 @@ async function requestJson<T>(
         : `Request failed with HTTP ${response.status}`;
     throw new Error(message);
   }
-  return parse(data);
+  try {
+    return parse(data);
+  } catch {
+    throw new Error("Could not read the wallet response. Try again.");
+  }
 }
 
 export function createGbamClient(options: GbamClientOptions) {

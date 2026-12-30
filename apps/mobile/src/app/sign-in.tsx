@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { useLoginWithEmail, useLoginWithOAuth, usePrivy } from "@privy-io/expo";
 import { Redirect } from "expo-router";
-import { colors, spacing } from "@gbam/theme";
 import { Logo } from "@/components/Logo";
-import { Field, Muted, PrimaryButton, Screen, Title } from "@/components/ui";
+import { ErrorText, Field, Muted, PrimaryButton, Title } from "@/components/ui";
 import { API_URL_CONFIGURED } from "@/lib/env";
+import { friendlyError } from "@/lib/errors";
 
 export default function SignInScreen() {
   const { user } = usePrivy();
@@ -28,29 +28,47 @@ export default function SignInScreen() {
       }
       await loginWithCode({ code: code.trim(), email: email.trim() });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not sign in.");
+      setError(friendlyError(cause, "Could not sign in."));
     }
   }
 
   return (
-    <Screen>
-      <Logo width={132} />
-      <View style={{ marginTop: spacing.xl, gap: spacing.sm }}>
-        <Title>Sign in to your wallet</Title>
-        <Muted>Continue securely with your email, Google, or Apple account. Privy creates your Solana wallet when you sign in.</Muted>
+    <View className="flex-1 items-center justify-center bg-canvas px-5">
+      <View className="w-full max-w-md rounded-xl border border-border bg-surface p-7">
+        <Logo width={102} />
+        <View className="mt-8">
+          <Title>Sign in to your wallet</Title>
+        </View>
+        <View className="mt-2">
+          <Muted>Continue securely with your email, Google, or Apple account. Privy creates your Solana wallet when you sign in.</Muted>
+        </View>
         {!API_URL_CONFIGURED ? (
-          <Muted>This build is not configured. Set EXPO_PUBLIC_API_URL to the Gbam web API, then rebuild.</Muted>
+          <View className="mt-4">
+            <ErrorText>This build is not configured. Set the Gbam API URL and rebuild.</ErrorText>
+          </View>
         ) : null}
+        {error ? (
+          <View className="mt-4">
+            <ErrorText>{error}</ErrorText>
+          </View>
+        ) : null}
+        <View className="mt-6 gap-3">
+          <Field value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email" />
+          {awaitingCode ? <Field value={code} onChangeText={setCode} keyboardType="number-pad" placeholder="Sign-in code" /> : null}
+          <PrimaryButton label={awaitingCode ? "Verify code" : "Continue with email"} onPress={() => void onEmail()} tone="iris" />
+          <PrimaryButton
+            label="Continue with Google"
+            tone="surface"
+            onPress={() => void login({ provider: "google" }).catch((cause) => setError(friendlyError(cause, "Google sign-in failed.")))}
+          />
+          <PrimaryButton
+            label="Continue with Apple"
+            tone="surface"
+            onPress={() => void login({ provider: "apple" }).catch((cause) => setError(friendlyError(cause, "Apple sign-in failed.")))}
+          />
+        </View>
+        <Text className="mt-4 text-center text-xs text-ash-gray">Google · Apple · Email</Text>
       </View>
-      <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
-        <Field value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email" />
-        {awaitingCode ? <Field value={code} onChangeText={setCode} keyboardType="number-pad" placeholder="Sign-in code" /> : null}
-        {error ? <Text style={{ color: "#b42318" }}>{error}</Text> : null}
-        <PrimaryButton label={awaitingCode ? "Verify code" : "Continue with email"} onPress={() => void onEmail()} />
-        <PrimaryButton label="Continue with Google" onPress={() => void login({ provider: "google" }).catch((cause) => setError(cause instanceof Error ? cause.message : "Google sign-in failed."))} />
-        <PrimaryButton label="Continue with Apple" onPress={() => void login({ provider: "apple" }).catch((cause) => setError(cause instanceof Error ? cause.message : "Apple sign-in failed."))} />
-        <Text style={{ textAlign: "center", color: colors.ashGray, fontSize: 12 }}>Google · Apple · Email</Text>
-      </View>
-    </Screen>
+    </View>
   );
 }

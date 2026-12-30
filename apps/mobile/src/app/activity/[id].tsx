@@ -1,15 +1,14 @@
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { formatNgn, getOrderStatusLabel, shortAddress } from "@gbam/core";
-import { colors } from "@gbam/theme";
 import { Card, Muted, PrimaryButton, Screen, Title } from "@/components/ui";
 import { useWalletSession } from "@/lib/wallet-session";
 
 export default function ActivityDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { walletData } = useWalletSession();
-  const order = walletData?.orders?.find((item) => item.id === id);
+  const { walletData, session } = useWalletSession();
+  const order = (walletData?.orders ?? session?.orders)?.find((item) => item.id === id);
 
   if (!order) {
     return (
@@ -24,16 +23,22 @@ export default function ActivityDetailScreen() {
   return (
     <Screen>
       <Title>{formatNgn(order.amountNgn)}</Title>
-      <Muted>{order.routeLabel ?? "Solana transfer"}</Muted>
-      <Card>
-        <Text style={{ color: colors.ink }}>{order.amountUsdc.toFixed(4)} {order.asset}</Text>
-        <Text style={{ color: colors.ink }}>{order.counterparty}</Text>
-        <Muted>{getOrderStatusLabel(order.type as never, order.status as never)}</Muted>
-        <Muted>{order.feeSponsored === false ? "Network fee paid in SOL" : "Gasless, sponsored through Privy"}</Muted>
-        {order.solanaSignature ? <Muted>{shortAddress(order.solanaSignature, 8)}</Muted> : null}
-        {order.note ? <Muted>{order.note}</Muted> : null}
-      </Card>
-      <PrimaryButton label="Back" onPress={() => router.back()} />
+      <View className="mt-2">
+        <Muted>{order.routeLabel ?? "Solana transfer"}</Muted>
+      </View>
+      <View className="mt-5">
+        <Card>
+          <Text className="text-sm text-ink">{order.amountUsdc.toFixed(4)} {order.asset}</Text>
+          <Text className="text-sm text-ink">{order.counterparty}</Text>
+          <Muted>{getOrderStatusLabel(order.type as never, order.status as never)}</Muted>
+          <Muted>{order.feeSponsored === false ? "Network fee paid in SOL" : "Gasless, sponsored through Privy"}</Muted>
+          {order.solanaSignature ? <Muted>{shortAddress(order.solanaSignature, 8)}</Muted> : null}
+          {order.note ? <Muted>{order.note}</Muted> : null}
+        </Card>
+      </View>
+      <View className="mt-4">
+        <PrimaryButton label="Back" onPress={() => router.back()} />
+      </View>
     </Screen>
   );
 }

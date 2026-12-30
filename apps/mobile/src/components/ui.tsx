@@ -1,50 +1,42 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, TextInput, View, type TextInputProps } from "react-native";
-import { colors, radii, spacing } from "@gbam/theme";
 
 export function Screen({ children }: { children: ReactNode }) {
-  return <View style={{ flex: 1, backgroundColor: colors.canvas, paddingHorizontal: spacing.lg, paddingTop: 56 }}>{children}</View>;
+  return <View className="flex-1 bg-canvas px-5 pt-14">{children}</View>;
 }
 
 export function Title({ children }: { children: ReactNode }) {
-  return <Text style={{ fontSize: 32, color: colors.ink, fontWeight: "500", letterSpacing: -0.6 }}>{children}</Text>;
+  return <Text className="font-medium text-[32px] tracking-tight text-ink">{children}</Text>;
 }
 
 export function Muted({ children }: { children: ReactNode }) {
-  return <Text style={{ color: colors.ashGray, fontSize: 14, lineHeight: 20 }}>{children}</Text>;
+  return <Text className="text-sm leading-5 text-ash-gray">{children}</Text>;
 }
 
 export function Card({ children }: { children: ReactNode }) {
-  return (
-    <View style={{ backgroundColor: colors.surface, borderRadius: radii.xl, padding: spacing.lg, gap: spacing.sm }}>
-      {children}
-    </View>
-  );
+  return <View className="gap-2 rounded-xl bg-surface p-5">{children}</View>;
 }
 
 export function PrimaryButton({
   label,
   onPress,
   disabled,
+  tone = "ink",
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  tone?: "ink" | "iris" | "surface";
 }) {
+  const background = disabled ? "bg-silver-mist" : tone === "iris" ? "bg-electric-iris" : tone === "surface" ? "bg-surface" : "bg-ink";
+  const text = tone === "surface" && !disabled ? "text-ink" : "text-white";
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={{
-        minHeight: 48,
-        borderRadius: radii.pill,
-        backgroundColor: disabled ? colors.silverMist : colors.ink,
-        alignItems: "center",
-        justifyContent: "center",
-        paddingHorizontal: spacing.lg,
-      }}
+      className={`min-h-12 items-center justify-center rounded-pill px-5 ${background}`}
     >
-      <Text style={{ color: colors.canvas, fontWeight: "600" }}>{label}</Text>
+      <Text className={`text-sm font-semibold ${text}`}>{label}</Text>
     </Pressable>
   );
 }
@@ -52,20 +44,13 @@ export function PrimaryButton({
 export function Field(props: TextInputProps) {
   return (
     <TextInput
-      placeholderTextColor={colors.silverMist}
+      placeholderTextColor="#8e8e93"
       {...props}
-      style={[
-        {
-          minHeight: 48,
-          borderRadius: radii.lg,
-          borderWidth: 1,
-          borderColor: colors.border,
-          backgroundColor: colors.surface,
-          paddingHorizontal: spacing.md,
-          color: colors.ink,
-        },
-        props.style,
-      ]}
+      className="min-h-12 rounded-lg border border-border bg-surface px-4 text-sm text-ink"
     />
   );
+}
+
+export function ErrorText({ children }: { children: ReactNode }) {
+  return <Text className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{children}</Text>;
 }

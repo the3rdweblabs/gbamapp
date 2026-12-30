@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useEmbeddedSolanaWallet } from "@privy-io/expo";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { spacing } from "@gbam/theme";
-import { Field, Muted, PrimaryButton, Screen, Title } from "@/components/ui";
+import { ErrorText, Field, Muted, PrimaryButton, Screen, Title } from "@/components/ui";
+import { friendlyError } from "@/lib/errors";
 import { useWalletSession } from "@/lib/wallet-session";
 import { signAndSendPreparedTransaction } from "@/lib/sign-send";
 
@@ -68,7 +69,7 @@ export default function SendScreen() {
           : "Transfer confirmed. Network fee paid in SOL."
       );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Transfer failed.");
+      setError(friendlyError(cause, "Transfer failed."));
       setStatus(null);
     } finally {
       setBusy(false);
@@ -90,7 +91,7 @@ export default function SendScreen() {
         <Muted>Selected asset: {asset}</Muted>
         <Field value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="Amount (₦)" />
         {status ? <Muted>{status}</Muted> : null}
-        {error ? <Text style={{ color: "#b42318" }}>{error}</Text> : null}
+        {error ? <ErrorText>{error}</ErrorText> : null}
         <PrimaryButton label={busy ? "Sending..." : "Send"} onPress={() => void submit()} disabled={busy} />
         <PrimaryButton label="Back" onPress={() => router.back()} />
       </View>

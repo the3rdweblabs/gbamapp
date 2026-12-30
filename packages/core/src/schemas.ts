@@ -62,11 +62,11 @@ export const sessionResponseSchema = z
     wallet: walletProfileSchema.optional(),
     rate: rateInfoSchema.optional(),
     orders: z.array(orderRecordSchema).optional(),
-    solBalance: z.number().optional(),
+    solBalance: z.number().nullable().optional(),
     network: z.enum(["mainnet", "devnet", "testnet"]).optional(),
     balanceStatus: z.enum(["live", "stale", "unavailable"]).optional(),
-    balanceError: z.string().optional(),
-    nairaBalance: z.number().optional(),
+    balanceError: z.string().nullable().optional(),
+    nairaBalance: z.number().nullable().optional(),
     linkedWallets: z
       .array(
         z.object({
@@ -82,9 +82,9 @@ export const sessionResponseSchema = z
 export const walletResponseSchema = z
   .object({
     wallet: walletProfileSchema,
-    nairaBalance: z.number().optional(),
-    totalStablecoin: z.number().optional(),
-    solBalance: z.number().optional(),
+    nairaBalance: z.number().nullable().optional(),
+    totalStablecoin: z.number().nullable().optional(),
+    solBalance: z.number().nullable().optional(),
     network: z.enum(["mainnet", "devnet", "testnet"]).optional(),
     balanceStatus: z.enum(["live", "stale", "unavailable"]).optional(),
     rate: rateInfoSchema.optional(),
