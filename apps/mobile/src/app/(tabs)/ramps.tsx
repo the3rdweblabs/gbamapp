@@ -27,7 +27,7 @@ export default function RampsScreen() {
   return (
     <View className="flex-1 bg-canvas">
       <AppHeader onSignOut={() => void logout()} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 24 }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 32, gap: 40 }}>
         <View>
           <Text className="text-ink" style={{ fontSize: 32, lineHeight: 48, letterSpacing: -0.96 }}>Add money & cash out</Text>
           <Text className="mt-1.5 text-sm text-ash-gray" style={{ lineHeight: 20 }}>Pay in naira by bank transfer or bring in dollars from any wallet, and cash out at a live rate.</Text>

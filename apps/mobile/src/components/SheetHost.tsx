@@ -5,8 +5,6 @@ import { HandleSheet } from "@/app/handle";
 import { ReceiveSheet } from "@/app/receive";
 import { SendSheet } from "@/app/send";
 import { WalletSheet } from "@/app/wallet";
-import { AddMoneySheet } from "@/components/AddMoneySheet";
-import { AssistantSheet } from "@/components/AssistantSheet";
 import { useSheets } from "@/lib/sheets";
 import { useThemeMode } from "@/lib/theme";
 
@@ -36,8 +34,6 @@ export function SheetHost() {
           {sheet.name === "receive" ? <ReceiveSheet onClose={closeSheet} /> : null}
           {sheet.name === "handle" ? <HandleSheet onClose={closeSheet} /> : null}
           {sheet.name === "wallet" ? <WalletSheet onClose={closeSheet} /> : null}
-          {sheet.name === "add" ? <AddMoneySheet onClose={closeSheet} /> : null}
-          {sheet.name === "assistant" ? <AssistantSheet onClose={closeSheet} /> : null}
         </SheetOverlay>
       </View>
     </Modal>

@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --color-canvas: #f4f0fb;
+  --color-canvas: #f6f6f6;
   --color-surface: #ffffff;
-  --color-subtle: #ebe4f7;
-  --color-ink: #1a1228;
-  --color-ash-gray: #5c5470;
-  --color-silver-mist: #7a728c;
-  --color-border: #e0d6f0;
+  --color-subtle: #efefef;
+  --color-ink: #0a0a0a;
+  --color-ash-gray: #6b6b6b;
+  --color-silver-mist: #8e8e93;
+  --color-border: #e6e6e8;
   --color-electric-iris: #8052ff;
   --color-electric-iris-hover: #6c3ef0;
   --color-saffron-spark: #ffb829;
@@ -40,15 +40,12 @@ textarea {
 }
 
 .dark {
-  --color-canvas: #14101c;
-  --color-surface: #1e1829;
-  --color-subtle: #2a2238;
-  --color-ink: #f6f2ff;
-  --color-ash-gray: #b3a9c4;
-  --color-silver-mist: #8f86a3;
-  --color-border: #342b45;
-  --color-electric-iris: #9b78ff;
-  --color-electric-iris-hover: #b197ff;
-  --color-deep-verdant: #3dbea0;
+  --color-canvas: #000000;
+  --color-surface: #111114;
+  --color-subtle: #1a1a1f;
+  --color-ink: #ffffff;
+  --color-ash-gray: #9a9a9a;
+  --color-silver-mist: #bdbdbd;
+  --color-border: #232329;
   --color-saffron-text: #ffb829;
 }

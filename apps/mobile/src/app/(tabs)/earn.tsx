@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { useRouter } from "expo-router";
-import { ArrowLeftRight, Bot, Eye, EyeOff, Send, Shield } from "lucide-react-native";
-import { useSheets } from "@/lib/sheets";
+import { ArrowLeftRight, Bot, Send, Shield } from "lucide-react-native";
 import { formatNgn } from "@gbam/core";
 import { AppHeader } from "@/components/AppHeader";
 import { Field, Muted } from "@/components/ui";
@@ -15,15 +13,8 @@ type AgentPass = { id: string; name: string; dailyLimitNgn: number; spentTodayUs
 type PaymentRequest = { id: string; fromHandle: string; amountNgn: number; note?: string; status?: string; createdAt?: string };
 
 export default function EarnScreen() {
-  const router = useRouter();
   const { logout } = usePrivy();
   const { client, walletData, session, refresh } = useWalletSession();
-  const { openSheet } = useSheets();
-  const [hideBalance, setHideBalance] = useState(false);
-  const [range, setRange] = useState<"1y" | "3y" | "5y" | "10y">("1y");
-  const [roundUp, setRoundUp] = useState(false);
-  const years = range === "1y" ? 1 : range === "3y" ? 3 : range === "5y" ? 5 : 10;
-  const bars = Array.from({ length: 8 }, (_, index) => Math.min(100, 18 + index * (years * 3)));
   const wallet = walletData?.wallet ?? session?.wallet;
   const palette = usePalette();
   const rate = walletData?.rate ?? session?.rate;
@@ -56,56 +47,10 @@ export default function EarnScreen() {
   return (
     <View className="flex-1 bg-canvas">
       <AppHeader onSignOut={() => void logout()} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 148, gap: 16 }}>
-        <View className="rounded-[28px] bg-surface p-5">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-sm text-ash-gray">Earn balance</Text>
-            <Pressable onPress={() => setHideBalance((value) => !value)} accessibilityLabel={hideBalance ? "Show earn balance" : "Hide earn balance"}>
-              {hideBalance ? <EyeOff color={palette.ash} size={16} /> : <Eye color={palette.ash} size={16} />}
-            </Pressable>
-          </View>
-          <Text className="mt-2 text-ink" style={{ fontSize: 36, letterSpacing: -1.2 }}>{hideBalance ? "₦••••••" : formatNgn(totalNgn)}</Text>
-          <Text className="mt-3 self-start rounded-pill bg-deep-verdant/15 px-3 py-1 text-xs font-medium text-deep-verdant">{apy.toFixed(1)}% APY estimate</Text>
-          <View className="mt-4 flex-row gap-2">
-            <Pressable onPress={() => openSheet("add")} className="min-h-12 flex-1 items-center justify-center rounded-pill bg-electric-iris"><Text className="text-sm font-semibold text-white">Earn more</Text></Pressable>
-            <Pressable onPress={() => router.replace("/(tabs)")} className="min-h-12 flex-1 items-center justify-center rounded-pill bg-subtle"><Text className="text-sm font-medium text-ink">Move to balance</Text></Pressable>
-          </View>
-          <Text className="mt-3 text-xs text-ash-gray">Yield figures are estimates until a live earn backend exists. Move to balance returns you home; funds stay spendable.</Text>
-        </View>
-        <View className="rounded-[28px] bg-surface p-5">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-sm font-medium text-ink">Projected balance</Text>
-            <Text className="rounded-pill bg-deep-verdant/15 px-2 py-1 text-[11px] font-medium text-deep-verdant">{apy.toFixed(1)}% APY estimate</Text>
-          </View>
-          <Text className="mt-1 text-xs text-ash-gray">Estimate only. Real earn backends are not live yet.</Text>
-          <View className="mt-4 h-32 flex-row items-end gap-2">
-            {bars.map((height, index) => <View key={index} className="flex-1 rounded-t-md bg-electric-iris" style={{ height: `${height}%`, opacity: 0.8 }} />)}
-          </View>
-          <View className="mt-3 flex-row gap-2">
-            {(["1y", "3y", "5y", "10y"] as const).map((label) => (
-              <Pressable key={label} onPress={() => setRange(label)} className={`min-h-8 items-center justify-center rounded-pill px-3 ${range === label ? "bg-electric-iris" : "bg-subtle"}`}>
-                <Text className={`text-xs font-medium ${range === label ? "text-white" : "text-ash-gray"}`}>{label}</Text>
-              </Pressable>
-            ))}
-          </View>
-          {hideBalance ? <Text className="mt-2 text-xs text-ash-gray">Balance is hidden.</Text> : null}
-        </View>
-        <View className="rounded-[28px] bg-surface p-5">
-          <Text className="text-sm font-medium text-ink">Where your money earns</Text>
-          <View className="mt-3 flex-row justify-between"><Text className="text-sm text-ink">Solana stablecoin yield</Text><Text className="text-sm text-ash-gray">Preview</Text></View>
-          <View className="mt-2 flex-row justify-between"><Text className="text-sm text-ink">cNGN cash pocket</Text><Text className="text-sm text-ash-gray">Spendable</Text></View>
-        </View>
-        <View className="rounded-[28px] bg-surface p-5">
-          <View className="flex-row items-center justify-between"><Text className="text-sm font-medium text-ink">Goals</Text><Text className="text-xs font-medium text-electric-iris">New goal</Text></View>
-          <Text className="mt-2 text-sm text-ash-gray">No goals yet. Goal saving is a preview.</Text>
-          <Pressable onPress={() => setRoundUp((value) => !value)} className="mt-4 flex-row items-center justify-between">
-            <Text className="text-sm text-ink">Round-up and save</Text>
-            <View className={`h-6 w-11 rounded-pill ${roundUp ? "bg-electric-iris" : "bg-subtle"}`}><View className={`mt-0.5 h-5 w-5 rounded-full bg-white ${roundUp ? "ml-5" : "ml-0.5"}`} /></View>
-          </Pressable>
-        </View>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 32, gap: 32 }}>
         <View>
-          <Text className="text-ink" style={{ fontSize: 22, letterSpacing: -0.4 }}>Agent passes and requests</Text>
-          <Text className="mt-1 text-sm text-ash-gray">These stay wired to the same wallet actions as before.</Text>
+          <Text className="text-ink" style={{ fontSize: 32, lineHeight: 48, letterSpacing: -0.96 }}>Earn, Agent Passes & Requests</Text>
+          <Text className="mt-1 text-sm text-ash-gray" style={{ lineHeight: 20 }}>Rebalance between USDC and USDG, monitor idle yield, and manage on-chain Agent Pass spend limits.</Text>
         </View>
         {error ? <Text className="text-xs text-red-600">{error}</Text> : null}
 
