@@ -14,7 +14,7 @@ export default function SendScreen() {
   const { client, walletData, refresh } = useWalletSession();
   const solanaWallet = useEmbeddedSolanaWallet();
   const [recipient, setRecipient] = useState(params.recipient ?? "");
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState("5000");
   const [asset, setAsset] = useState<"USDC" | "USDG" | "cNGN">("USDC");
   const [mode, setMode] = useState<"handle" | "bank" | "crosschain">("handle");
   const wallet = walletData?.wallet;
@@ -112,7 +112,15 @@ export default function SendScreen() {
           ) : (
             <Text className="text-sm leading-6 text-ash-gray">{mode === "bank" ? "Bank cash-outs are coming soon. Stablecoin settlement and the bank payout service are not connected yet." : "Cross-chain sends are coming soon. CCTP and NEAR Intents are not connected yet."}</Text>
           )}
-          <Field value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="Amount (₦)" />
+          <Text className="text-sm text-ash-gray">Amount (₦)</Text>
+          <Field value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="5000" />
+          <View className="flex-row gap-2">
+            {["1000", "5000", "15000", "50000"].map((preset) => (
+              <Pressable key={preset} onPress={() => setAmount(preset)} className={`min-h-8 flex-1 items-center justify-center rounded-pill ${amount === preset ? "bg-ink" : "bg-subtle"}`}>
+                <Text className={`text-xs font-medium ${amount === preset ? "text-canvas" : "text-ink"}`}>₦{Number(preset).toLocaleString("en-NG")}</Text>
+              </Pressable>
+            ))}
+          </View>
           {status ? <Muted>{status}</Muted> : null}
           {error ? <ErrorText>{error}</ErrorText> : null}
           <Pressable onPress={() => void submit()} disabled={busy || mode !== "handle"} className="min-h-12 items-center justify-center rounded-pill bg-ink">

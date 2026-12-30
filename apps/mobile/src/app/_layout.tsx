@@ -12,7 +12,7 @@ import { JetBrainsMono_400Regular } from "@expo-google-fonts/jetbrains-mono";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { PRIVY_APP_ID, PRIVY_CLIENT_ID } from "@/lib/env";
 import { WalletSessionProvider } from "@/lib/wallet-session";
 import { ThemeProvider, useThemeMode } from "@/lib/theme";
@@ -53,6 +53,11 @@ export default function RootLayout() {
   }, [fontsLoaded]);
 
   if (!fontsLoaded) return null;
+
+  const textDefaults = Text as typeof Text & { defaultProps?: { style?: object } };
+  textDefaults.defaultProps = { ...textDefaults.defaultProps, style: { fontFamily: "PlusJakartaSans_400Regular" } };
+  const inputDefaults = TextInput as typeof TextInput & { defaultProps?: { style?: object } };
+  inputDefaults.defaultProps = { ...inputDefaults.defaultProps, style: { fontFamily: "PlusJakartaSans_400Regular" } };
 
   if (!PRIVY_APP_ID || !PRIVY_CLIENT_ID) {
     return (

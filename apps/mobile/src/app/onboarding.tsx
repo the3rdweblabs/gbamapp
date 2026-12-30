@@ -71,7 +71,7 @@ export default function OnboardingScreen() {
           <Title>Make this wallet yours</Title>
         </View>
         <View className="mt-2">
-          <Muted>Choose your gbam! payment handle. If you skip, we will create one for you and you can claim a custom handle once later in Settings.</Muted>
+          <Muted>Choose your gbam! payment handle. If you skip, we will create one for you and you can claim a custom handle once later from the account menu.</Muted>
         </View>
         <View className="mt-5 rounded-lg bg-subtle p-4">
           {solanaAddress ? (

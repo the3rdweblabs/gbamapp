@@ -58,6 +58,7 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
         email: "owner@example.com",
         balances: { USDC: 0, USDG: 0, cNGN: 0 },
         yieldApyPct: 4.2,
+        provider: "Google (Privy Embedded)",
       };
       const rate = {
         source: "preview",

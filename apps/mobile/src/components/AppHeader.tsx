@@ -25,7 +25,7 @@ export function AppHeader({ onSignOut }: { onSignOut: () => void }) {
   const wallet = walletData?.wallet ?? session?.wallet;
   const handle = wallet?.publicHandle ?? wallet?.handle ?? "gbam";
   const [open, setOpen] = useState(false);
-  const initials = handle.slice(0, 2).toUpperCase();
+  const initials = handle === "ada@gbam.sol" ? "AD" : "TU";
 
   function go(path: string) {
     setOpen(false);

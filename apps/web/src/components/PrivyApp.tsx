@@ -8,6 +8,7 @@ import { LoaderCircle } from "lucide-react";
 import { apiFetch, setApiTokenProvider } from "@/lib/api-fetch";
 import type { InitialGbamData } from "@/components/GbamApp";
 import { GbamApp } from "@/components/GbamApp";
+import { ScreenshotPreview } from "@/components/ScreenshotPreview";
 import { GbamLogo } from "@/components/GbamLogo";
 import type { SolanaNetwork } from "@/lib/solana-network";
 
@@ -27,6 +28,13 @@ type SessionResponse = Partial<InitialGbamData> & {
 };
 
 export function PrivyApp({ network }: { network: SolanaNetwork }) {
+  if (process.env.NEXT_PUBLIC_SCREENSHOT_PREVIEW === "1") {
+    return (
+      <PrivyProvider appId={PRIVY_APP_ID ?? "cmwzgtowc00dp0hkxg8jlmhgo"} config={getPrivyConfig(network)}>
+        <ScreenshotPreview />
+      </PrivyProvider>
+    );
+  }
   if (!PRIVY_APP_ID) {
     return <WalletLoadingScreen message="Sign-in is not configured. Add NEXT_PUBLIC_PRIVY_APP_ID to enable wallet access." loading={false} />;
   }

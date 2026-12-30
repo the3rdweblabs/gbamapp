@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { usePrivy } from "@privy-io/expo";
-import { ArrowDownLeft, ArrowUpRight, Eye, EyeOff, Plus, QrCode, Receipt, RefreshCw, Send, Smartphone } from "lucide-react-native";
+import { ArrowDownLeft, ArrowUpRight, ChevronsUpDown, Eye, EyeOff, Plus, QrCode, Receipt, RefreshCw, Send, Smartphone } from "lucide-react-native";
 import { formatNgn, getOrderStatusLabel, relativeTime } from "@gbam/core";
 import { AppHeader } from "@/components/AppHeader";
 import { ErrorText, Muted } from "@/components/ui";
@@ -45,9 +45,11 @@ export default function HomeScreen() {
             </Text>
             <Pressable onPress={() => setHide((value) => !value)}>{hide ? <EyeOff color="#6b6b6b" size={16} /> : <Eye color="#6b6b6b" size={16} />}</Pressable>
           </View>
-          <Text className="text-[48px] leading-none tracking-tight text-ink">{hide ? "₦••••••" : formatNgn(naira ?? 0)}</Text>
-          <View className="rounded-pill bg-subtle px-4 py-2">
+          <Text className="text-[56px] leading-none tracking-tight text-ink">{hide ? "₦••••••" : formatNgn(naira ?? 0)}</Text>
+          <View className="min-h-9 flex-row items-center gap-2 rounded-pill bg-subtle px-4">
+            <View className="h-2 w-2 rounded-full bg-electric-iris" />
             <Text className="text-xs font-medium text-ink">{hide ? "••••" : `${(usdc + usdg + cngn).toFixed(2)} USDC + USDG + cNGN`}</Text>
+            <ChevronsUpDown color="#6b6b6b" size={14} />
           </View>
           <View className="flex-row flex-wrap items-center justify-center gap-3 pt-1">
             <Pressable onPress={() => router.push("/(tabs)/ramps")} className="min-h-12 flex-row items-center gap-2 rounded-pill bg-ink px-6">
@@ -66,6 +68,7 @@ export default function HomeScreen() {
           <Text className="text-center text-xs text-ash-gray">
             <Text className="font-medium text-deep-verdant">Gasless transfers, sponsored through Privy</Text>
             {rate ? ` · 1 USD = ₦${rate.midRateNgn.toLocaleString("en-NG")}` : ""}
+            {wallet?.provider ? ` · ${wallet.provider}` : ""}
           </Text>
         </View>
 
