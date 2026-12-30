@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Share, Text, TextInput, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import { Copy, X } from "lucide-react-native";
@@ -49,7 +49,7 @@ export function ReceiveSheet({ onClose }: { onClose: () => void }) {
         <Pressable onPress={onClose} className="absolute right-5 top-5 z-10 h-10 w-10 items-center justify-center rounded-full bg-subtle">
           <X color={palette.ink} size={16} />
         </Pressable>
-        <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ padding: 16, paddingTop: 64 }} showsVerticalScrollIndicator={false}>
         <View className="flex-row items-start justify-between gap-3">
           <View className="min-w-0 flex-1" style={{ overflow: "visible" }}>
             <Text className="text-xl text-ink">Receive money</Text>
@@ -76,6 +76,7 @@ export function ReceiveSheet({ onClose }: { onClose: () => void }) {
             <Copy color={palette.ash} size={14} />
           </Pressable>
           <Text className="mt-1 font-mono text-xs text-ash-gray">SNS {wallet && "snsSubdomain" in wallet ? wallet.snsSubdomain ?? `${wallet.handle}.gbam.sol` : ""} · {wallet?.address ? shortAddress(wallet.address, 5) : ""}</Text>
+          {wallet?.address ? <Text className="mt-1 px-2 text-center font-mono text-[11px] text-ash-gray">{wallet.address}</Text> : null}
         </View>
         <Text className="mt-6 text-sm text-ash-gray">Request amount in ₦ (optional)</Text>
         <View className="mt-2 min-h-[46px] flex-row items-center rounded-2xl border border-border bg-canvas px-4">
@@ -83,12 +84,14 @@ export function ReceiveSheet({ onClose }: { onClose: () => void }) {
           <TextInput value={amountNgn} onChangeText={setAmountNgn} keyboardType="decimal-pad" placeholder="Enter amount" placeholderTextColor="#8e8e93" className="flex-1 text-base text-ink" />
         </View>
         {tokenAmount !== undefined ? <Text className="mt-2 text-xs text-ash-gray">QR requests {tokenAmount.toFixed(4)} {asset}</Text> : null}
-        {payUrl ? (
-          <Pressable onPress={() => void Clipboard.setStringAsync(payUrl)} className="mt-6 min-h-[46px] flex-row items-center gap-2 self-start rounded-pill bg-subtle px-4">
-            <Copy color={palette.ash} size={16} />
-            <Text className="text-sm font-medium text-ink">Copy QR link</Text>
+        <View className="mt-6 flex-row gap-2">
+          <Pressable onPress={() => wallet?.address && void Clipboard.setStringAsync(wallet.address)} className="min-h-[46px] flex-1 items-center justify-center rounded-pill bg-electric-iris">
+            <Text className="text-sm font-medium text-white">Copy</Text>
           </Pressable>
-        ) : null}
+          <Pressable onPress={() => void Share.share({ message: `${handle}\n${payUrl}` })} className="min-h-[46px] flex-1 items-center justify-center rounded-pill bg-subtle">
+            <Text className="text-sm font-medium text-ink">Share</Text>
+          </Pressable>
+        </View>
         </ScrollView>
       </View>
   );

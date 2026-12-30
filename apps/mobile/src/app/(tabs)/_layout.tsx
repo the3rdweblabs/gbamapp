@@ -1,35 +1,58 @@
-import { Tabs } from "expo-router";
-import { CreditCard, Home, Landmark, Smartphone, Sprout } from "lucide-react-native";
+import { Tabs, useRouter } from "expo-router";
+import { CreditCard, Gift, Home, QrCode, Smartphone, Sprout } from "lucide-react-native";
+import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useThemeMode } from "@/lib/theme";
+import { usePalette } from "@/lib/colors";
+
+const TABS = [
+  { name: "index", label: "Home", Icon: Home },
+  { name: "bills", label: "Bills", Icon: Smartphone },
+  { name: "cards", label: "Cards", Icon: CreditCard },
+  { name: "earn", label: "Earn", Icon: Sprout },
+  { name: "rewards", label: "Rewards", Icon: Gift },
+] as const;
 
 export default function TabsLayout() {
-  const { dark } = useThemeMode();
   const insets = useSafeAreaInsets();
-  const ink = dark ? "#ffffff" : "#0a0a0a";
-  const ash = dark ? "#9a9a9a" : "#6b6b6b";
+  const router = useRouter();
+  const palette = usePalette();
+
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: ink,
-        tabBarInactiveTintColor: ash,
-        tabBarStyle: {
-          backgroundColor: dark ? "#111114" : "#ffffff",
-          borderTopColor: dark ? "#232329" : "#e6e6e8",
-          height: 64 + insets.bottom,
-          paddingBottom: insets.bottom,
-        },
-        tabBarLabelStyle: { fontSize: 11 },
+      screenOptions={{ headerShown: false, tabBarStyle: { display: "none" } }}
+      tabBar={({ state }) => {
+        const current = state.routes[state.index]?.name;
+        const hide = current === "settings" || current === "activity" || current === "ramps" || current === "deposit";
+        if (hide) return null;
+        return (
+          <View className="absolute left-0 right-0 flex-row items-center gap-2 px-3" style={{ bottom: Math.max(12, insets.bottom) }}>
+            <View className="min-h-16 flex-1 flex-row items-center rounded-pill bg-surface px-1" style={{ shadowColor: "#1a1228", shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}>
+              {TABS.map(({ name, label, Icon }) => {
+                const active = current === name;
+                return (
+                  <Pressable key={name} onPress={() => router.replace(name === "index" ? "/(tabs)" : (`/(tabs)/${name}` as never))} className="min-h-12 flex-1 items-center justify-center">
+                    <Icon color={active ? palette.iris : palette.ash} size={16} />
+                    <Text className="text-[10px] font-medium" style={{ color: active ? palette.iris : palette.ash }}>{label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Pressable onPress={() => router.push("/scan")} accessibilityLabel="Scan to pay" className="h-14 w-14 items-center justify-center rounded-[20px] bg-electric-iris">
+              <QrCode color="#ffffff" size={20} />
+            </Pressable>
+          </View>
+        );
       }}
     >
-      <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: ({ color }) => <Home color={color} size={20} /> }} />
-      <Tabs.Screen name="ramps" options={{ title: "Add/Out", tabBarIcon: ({ color }) => <Landmark color={color} size={20} /> }} />
-      <Tabs.Screen name="bills" options={{ title: "Bills", tabBarIcon: ({ color }) => <Smartphone color={color} size={20} /> }} />
-      <Tabs.Screen name="cards" options={{ title: "Cards", tabBarIcon: ({ color }) => <CreditCard color={color} size={20} /> }} />
-      <Tabs.Screen name="earn" options={{ title: "Earn", tabBarIcon: ({ color }) => <Sprout color={color} size={20} /> }} />
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="bills" />
+      <Tabs.Screen name="cards" />
+      <Tabs.Screen name="earn" />
+      <Tabs.Screen name="rewards" />
       <Tabs.Screen name="activity" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />
+      <Tabs.Screen name="ramps" options={{ href: null }} />
+      <Tabs.Screen name="deposit" options={{ href: null }} />
     </Tabs>
   );
 }

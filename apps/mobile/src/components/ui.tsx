@@ -30,7 +30,7 @@ export function PrimaryButton({
   disabled?: boolean;
   tone?: "ink" | "iris" | "surface";
 }) {
-  const background = disabled ? "bg-silver-mist" : tone === "iris" ? "bg-electric-iris" : tone === "surface" ? "bg-surface" : "bg-ink";
+  const background = disabled ? "bg-silver-mist" : tone === "iris" ? "bg-electric-iris" : tone === "surface" ? "bg-surface" : "bg-electric-iris";
   const text = tone === "surface" && !disabled ? "text-ink" : "text-white";
   return (
     <Pressable

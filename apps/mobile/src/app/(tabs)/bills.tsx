@@ -8,10 +8,10 @@ export default function BillsScreen() {
   return (
     <View className="flex-1 bg-canvas">
       <AppHeader onSignOut={() => void logout()} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 32, gap: 24 }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 148, gap: 16 }}>
         <View>
-          <Text className="text-ink" style={{ fontSize: 32, lineHeight: 48, letterSpacing: -0.96 }}>Airtime & Bills</Text>
-          <Text className="mt-1 text-sm text-ash-gray" style={{ lineHeight: 20 }}>Pay for airtime, data, and bills from your stablecoin balance.</Text>
+          <Text className="text-ink" style={{ fontSize: 30, letterSpacing: -0.9 }}>Bills</Text>
+          <Text className="mt-1 text-sm text-ash-gray">Pay airtime, data, and bills from your naira balance.</Text>
         </View>
         <View className="flex-row items-start gap-4 rounded-xl bg-surface p-6" style={{ shadowColor: "#000", shadowOpacity: 0.045, shadowRadius: 16, shadowOffset: { width: 0, height: 2 }, elevation: 1 }}>
           <View className="h-12 w-12 items-center justify-center rounded-2xl" style={{ backgroundColor: "rgba(128,82,255,0.10)" }}>

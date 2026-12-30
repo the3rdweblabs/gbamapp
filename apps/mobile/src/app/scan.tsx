@@ -34,8 +34,8 @@ export default function ScanScreen() {
   if (!permission.granted) {
     return (
       <Screen>
-        <Title>Scan QR</Title>
-        <Muted>Camera access is needed to scan a Solana Pay QR code.</Muted>
+        <Title>Scan to pay</Title>
+        <Muted>Camera access is needed to scan a Solana Pay QR code. You can also go back and paste a handle from Send.</Muted>
         <PrimaryButton label="Allow camera" onPress={() => void requestPermission()} />
         <PrimaryButton label="Back" onPress={() => router.back()} />
       </Screen>

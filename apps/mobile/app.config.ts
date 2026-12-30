@@ -6,7 +6,7 @@ const config: ExpoConfig = {
   scheme: "gbam",
   version: "0.1.0",
   orientation: "portrait",
-  userInterfaceStyle: "light",
+  userInterfaceStyle: "automatic",
   icon: "./assets/icon.png",
   android: {
     package: "apps.the3rdweblabs.gbamapp",
@@ -22,7 +22,7 @@ const config: ExpoConfig = {
       {
         image: "./assets/splash-icon.png",
         resizeMode: "contain",
-        backgroundColor: "#f6f6f6",
+        backgroundColor: "#f4f0fb",
       },
     ],
     "expo-secure-store",

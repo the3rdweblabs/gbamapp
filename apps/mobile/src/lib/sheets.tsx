@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export type SheetName = "send" | "receive" | "handle" | "wallet";
+export type SheetName = "send" | "receive" | "handle" | "wallet" | "add" | "assistant";
 
 type SheetState = {
   name: SheetName;

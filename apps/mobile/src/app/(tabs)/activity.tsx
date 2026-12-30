@@ -1,74 +1,71 @@
+import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { usePrivy } from "@privy-io/expo";
-import { ArrowLeft, Receipt, RefreshCw } from "lucide-react-native";
-import { formatNgn, getOrderStatusLabel } from "@gbam/core";
+import { ArrowDownLeft, ArrowUpRight, Receipt, Smartphone } from "lucide-react-native";
+import { formatNgn, getOrderStatusLabel, relativeTime } from "@gbam/core";
 import { AppHeader } from "@/components/AppHeader";
 import { useWalletSession } from "@/lib/wallet-session";
-import { useState } from "react";
 import { usePalette } from "@/lib/colors";
+
+const FILTERS = ["all", "sent", "received", "bills", "earn", "swap"] as const;
 
 export default function ActivityScreen() {
   const router = useRouter();
   const { logout } = usePrivy();
-  const { walletData, session, refresh } = useWalletSession();
+  const { walletData, session } = useWalletSession();
   const orders = walletData?.orders ?? session?.orders ?? [];
-  const [filter, setFilter] = useState<"all" | "bills" | "transfers">("all");
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
   const palette = usePalette();
-  const filtered = orders.filter((order) => {
+  const rows = orders.filter((order) => {
     const bill = order.type === "airtime" || order.type === "data" || order.type === "electricity";
+    const inbound = order.type === "receive" || order.type === "onramp" || order.status === "refunded";
     if (filter === "bills") return bill;
-    if (filter === "transfers") return !bill;
+    if (filter === "received") return inbound && !bill;
+    if (filter === "sent") return !inbound && !bill;
+    if (filter === "earn" || filter === "swap") return false;
     return true;
-  });
+  }).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   return (
     <View className="flex-1 bg-canvas">
       <AppHeader onSignOut={() => void logout()} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 32, gap: 24 }}>
-        <Pressable onPress={() => router.replace("/(tabs)")} className="flex-row items-center gap-2">
-          <ArrowLeft color={palette.ash} size={16} />
-          <Text className="text-sm text-ash-gray">Back to home</Text>
-        </Pressable>
-        <View className="flex-row items-end justify-between">
-          <View>
-            <Text className="text-ink" style={{ fontSize: 30, lineHeight: 45, letterSpacing: -0.9 }}>Transactions</Text>
-            <Text className="mt-1 text-sm text-ash-gray" style={{ lineHeight: 20 }}>Your transaction history, newest first.</Text>
-          </View>
-          <Pressable onPress={() => void refresh()}><RefreshCw color={palette.ash} size={16} /></Pressable>
-        </View>
-        <View className="flex-row self-start rounded-pill bg-subtle p-1">
-          {(["all", "bills", "transfers"] as const).map((item) => (
-            <Pressable key={item} onPress={() => setFilter(item)} className={`min-h-[34px] items-center justify-center rounded-pill px-4 ${filter === item ? "bg-surface" : ""}`}>
-              <Text className={`text-xs font-medium ${filter === item ? "text-ink" : "text-ash-gray"}`}>{item === "all" ? "All" : item === "bills" ? "Bills" : "Transfers"}</Text>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 16 }}>
+        <Pressable onPress={() => router.replace("/(tabs)")}><Text className="text-sm text-ash-gray">Back to home</Text></Pressable>
+        <Text className="text-ink" style={{ fontSize: 30, letterSpacing: -0.9 }}>All activity</Text>
+        <View className="flex-row flex-wrap gap-2">
+          {FILTERS.map((id) => (
+            <Pressable key={id} onPress={() => setFilter(id)} className={`min-h-9 items-center justify-center rounded-pill px-3 ${filter === id ? "bg-electric-iris" : "bg-surface"}`}>
+              <Text className={`text-xs font-medium capitalize ${filter === id ? "text-white" : "text-ash-gray"}`}>{id}</Text>
             </Pressable>
           ))}
         </View>
-        {filtered.length === 0 ? (
-          <View className="items-center rounded-xl bg-surface p-10">
-            <Receipt color={palette.ash} size={24} />
-            <Text className="mt-3 text-sm font-medium text-ink">No transactions yet</Text>
-          </View>
-        ) : (
-          <View className="overflow-hidden rounded-xl bg-surface">
-            {filtered.map((order) => {
-              const inbound = order.type === "receive" || order.type === "onramp" || order.status === "refunded";
-              const date = new Date(order.createdAt);
-              return (
-                <Pressable key={order.id} onPress={() => router.push(`/activity/${order.id}`)} className="min-h-[72px] flex-row items-center justify-between px-5 py-3">
-                  <View className="min-w-0 flex-1">
-                    <Text className="text-sm font-medium text-ink">{order.counterparty}</Text>
-                    <Text className="mt-1 text-xs text-ash-gray">{date.toLocaleDateString("en-NG", { day: "numeric", month: "short" })} · {getOrderStatusLabel(order.type as never, order.status as never)}</Text>
+        <View className="overflow-hidden rounded-[28px] bg-surface">
+          {rows.length === 0 ? (
+            <View className="items-center p-10">
+              <Receipt color={palette.ash} size={24} />
+              <Text className="mt-3 text-center text-sm font-medium text-ink">Nothing in this filter yet</Text>
+              <Text className="mt-1 text-center text-xs text-ash-gray">Sends, receives, and bills will land here.</Text>
+            </View>
+          ) : rows.map((order) => {
+            const inbound = order.type === "receive" || order.type === "onramp" || order.status === "refunded";
+            const bill = order.type === "airtime" || order.type === "data" || order.type === "electricity";
+            return (
+              <Pressable key={order.id} onPress={() => router.push(`/activity/${order.id}`)} className="min-h-[72px] flex-row items-center justify-between gap-3 border-b border-border px-4 py-3">
+                <View className="flex-row items-center gap-3">
+                  <View className={`h-10 w-10 items-center justify-center rounded-full ${inbound ? "bg-deep-verdant/15" : "bg-electric-iris/15"}`}>
+                    {bill ? <Smartphone color={palette.iris} size={16} /> : inbound ? <ArrowDownLeft color="#15846e" size={16} /> : <ArrowUpRight color={palette.iris} size={16} />}
                   </View>
-                  <View className="items-end">
-                    <Text className={`text-sm font-medium ${inbound ? "text-deep-verdant" : "text-ink"}`}>{inbound ? "+" : "-"}{formatNgn(order.amountNgn)}</Text>
-                    <Text className="mt-1 text-xs text-ash-gray">{order.amountUsdc.toFixed(4)} {order.asset}</Text>
+                  <View className="max-w-[180px]">
+                    <Text className="text-sm font-medium text-ink" numberOfLines={1}>{order.counterparty}</Text>
+                    <Text className="mt-0.5 text-xs text-ash-gray" numberOfLines={1}>{getOrderStatusLabel(order.type as never, order.status as never)} · {relativeTime(order.createdAt)}</Text>
                   </View>
-                </Pressable>
-              );
-            })}
-          </View>
-        )}
+                </View>
+                <Text className={`text-sm font-medium ${inbound ? "text-deep-verdant" : "text-ink"}`}>{inbound ? "+" : "-"}{formatNgn(order.amountNgn)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </ScrollView>
     </View>
   );
