@@ -1,6 +1,7 @@
 import { ScrollView, Text, View } from "react-native";
 import { AppHeader } from "@/components/AppHeader";
-import { Logo } from "@/components/Logo";
+import { Image } from "react-native";
+import wordmarkWhite from "../../../assets/wordmark-tight-white.png";
 import { usePrivy } from "@privy-io/expo";
 
 export default function CardsScreen() {
@@ -12,7 +13,7 @@ export default function CardsScreen() {
         <Text className="text-[30px] tracking-tight text-ink">gbam! card</Text>
         <View className="aspect-[1.586] w-full overflow-hidden rounded-[28px] bg-[#252525] p-7">
           <View className="flex-row items-start justify-between">
-            <Logo width={104} />
+            <Image source={wordmarkWhite} style={{ width: 104, height: 31 }} resizeMode="contain" accessibilityLabel="gbam!" />
             <Text className="rounded-pill bg-white/10 px-3 py-1 text-[11px] font-medium text-white/75">Virtual</Text>
           </View>
           <Text className="absolute bottom-7 left-7 text-sm tracking-[4px] text-white/90">••••  ••••  ••••  ••••</Text>

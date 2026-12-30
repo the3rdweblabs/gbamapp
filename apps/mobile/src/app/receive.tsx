@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
 import QRCode from "react-native-qrcode-svg";
 import { buildSolanaPayUrl, formatNgn, PUBLIC_CLUSTER_DEFAULTS } from "@gbam/core";
-import { colors, spacing } from "@gbam/theme";
-import { Field, Muted, PrimaryButton, Screen, Title } from "@/components/ui";
+import { Field } from "@/components/ui";
 import { useWalletSession } from "@/lib/wallet-session";
 
 export default function ReceiveScreen() {
@@ -51,22 +50,36 @@ export default function ReceiveScreen() {
   }, [wallet, mint, tokenAmount, asset, parsed]);
 
   return (
-    <Screen>
-      <Title>Receive</Title>
-      <Muted>{wallet?.publicHandle ?? wallet?.handle ?? "Your wallet"}</Muted>
-      <View style={{ marginTop: spacing.lg, alignItems: "center", gap: spacing.md }}>
-        {payUrl ? <QRCode value={payUrl} size={220} /> : <Muted>Wallet address unavailable.</Muted>}
-        <Text style={{ color: colors.ink }}>{wallet?.address}</Text>
-        <View style={{ flexDirection: "row", gap: spacing.sm }}>
-          <PrimaryButton label="USDC" onPress={() => setAsset("USDC")} />
-          <PrimaryButton label="USDG" onPress={() => setAsset("USDG")} />
-          <PrimaryButton label="cNGN" onPress={() => setAsset("cNGN")} />
+    <View className="flex-1 bg-canvas px-4 pt-14">
+      <View className="gap-5 rounded-xl bg-surface p-5">
+        <View className="flex-row items-start justify-between gap-3">
+          <View className="flex-1">
+            <Text className="text-xl text-ink">Receive money</Text>
+            <Text className="mt-1 text-sm text-ash-gray">Share <Text className="font-medium text-ink">{wallet?.publicHandle ?? wallet?.handle ?? "your wallet"}</Text> or scan Solana Pay QR.</Text>
+          </View>
+          <View className="flex-row rounded-pill bg-subtle p-1">
+            {(["USDC", "USDG", "cNGN"] as const).map((coin) => (
+              <Pressable key={coin} onPress={() => setAsset(coin)} className={`min-h-8 rounded-pill px-3 ${asset === coin ? "bg-surface" : ""}`}>
+                <Text className={`text-xs font-medium ${asset === coin ? "text-ink" : "text-ash-gray"}`}>{coin}</Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
-        <Field value={amountNgn} onChangeText={setAmountNgn} keyboardType="decimal-pad" placeholder="Request amount (₦)" />
-        {wallet?.address ? <PrimaryButton label="Copy address" onPress={() => void Clipboard.setStringAsync(wallet.address)} /> : null}
-        {payUrl ? <PrimaryButton label="Copy Solana Pay link" onPress={() => void Clipboard.setStringAsync(payUrl)} /> : null}
-        <PrimaryButton label="Back" onPress={() => router.back()} />
+        <View className="items-center">
+          {payUrl ? <QRCode value={payUrl} size={200} /> : <Text className="text-sm text-ash-gray">Wallet address unavailable.</Text>}
+          <Pressable onPress={() => wallet?.address && void Clipboard.setStringAsync(wallet.publicHandle ?? wallet.handle ?? wallet.address)} className="mt-4 min-h-[38px] rounded-pill bg-subtle px-4">
+            <Text className="text-sm font-medium text-ink">{wallet?.publicHandle ?? wallet?.handle ?? wallet?.address}</Text>
+          </Pressable>
+        </View>
+        <Text className="text-sm text-ash-gray">Request amount in ₦ (optional)</Text>
+        <Field value={amountNgn} onChangeText={setAmountNgn} keyboardType="decimal-pad" placeholder="Enter amount" />
+        {payUrl ? (
+          <Pressable onPress={() => void Clipboard.setStringAsync(payUrl)} className="min-h-[46px] items-center justify-center rounded-pill bg-subtle">
+            <Text className="text-sm font-medium text-ink">Copy Solana Pay link</Text>
+          </Pressable>
+        ) : null}
+        <Pressable onPress={() => router.back()}><Text className="text-center text-sm text-ash-gray">Back</Text></Pressable>
       </View>
-    </Screen>
+    </View>
   );
 }

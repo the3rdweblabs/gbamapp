@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useEmbeddedSolanaWallet } from "@privy-io/expo";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { spacing } from "@gbam/theme";
-import { ErrorText, Field, Muted, PrimaryButton, Screen, Title } from "@/components/ui";
+import { ArrowUpRight, Globe, Landmark } from "lucide-react-native";
+import { ErrorText, Field, Muted } from "@/components/ui";
 import { friendlyError } from "@/lib/errors";
 import { useWalletSession } from "@/lib/wallet-session";
 import { signAndSendPreparedTransaction } from "@/lib/sign-send";
@@ -16,6 +16,8 @@ export default function SendScreen() {
   const [recipient, setRecipient] = useState(params.recipient ?? "");
   const [amount, setAmount] = useState("");
   const [asset, setAsset] = useState<"USDC" | "USDG" | "cNGN">("USDC");
+  const [mode, setMode] = useState<"handle" | "bank" | "crosschain">("handle");
+  const wallet = walletData?.wallet;
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -77,24 +79,48 @@ export default function SendScreen() {
   }
 
   return (
-    <Screen>
-      <Title>Send</Title>
-      <Muted>Send to a @gbam.sol handle or Solana address. Transfers are gasless, with fees sponsored through Privy.</Muted>
-      <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
-        <Field value={recipient} onChangeText={setRecipient} autoCapitalize="none" placeholder="Handle or address" />
-        <PrimaryButton label="Scan QR" onPress={() => router.push("/scan")} />
-        <View style={{ flexDirection: "row", gap: spacing.sm }}>
-          <PrimaryButton label="USDC" onPress={() => setAsset("USDC")} />
-          <PrimaryButton label="USDG" onPress={() => setAsset("USDG")} />
-          <PrimaryButton label="cNGN" onPress={() => setAsset("cNGN")} />
+    <View className="flex-1 bg-canvas px-4 pt-14">
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+        <View className="gap-5 rounded-xl bg-surface p-5">
+          <View className="flex-row gap-1 rounded-pill bg-subtle p-1">
+            {([
+              { id: "handle", label: "@gbam.sol", Icon: ArrowUpRight },
+              { id: "bank", label: "NGN Bank", Icon: Landmark },
+              { id: "crosschain", label: "Cross-chain", Icon: Globe },
+            ] as const).map(({ id, label, Icon }) => (
+              <Pressable key={id} onPress={() => setMode(id)} className={`min-h-10 flex-1 flex-row items-center justify-center gap-1 rounded-pill ${mode === id ? "bg-surface" : ""}`}>
+                <Icon color={mode === id ? "#0a0a0a" : "#6b6b6b"} size={14} />
+                <Text className={`text-xs font-medium ${mode === id ? "text-ink" : "text-ash-gray"}`}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text className="text-xs text-ash-gray">Pay from stablecoin balance</Text>
+          <View className="flex-row gap-2">
+            {(["USDC", "USDG", "cNGN"] as const).map((coin) => (
+              <Pressable key={coin} onPress={() => setAsset(coin)} className={`min-h-12 flex-1 flex-row items-center justify-between rounded-lg border px-3 ${asset === coin ? "border-electric-iris bg-electric-iris/5" : "border-border bg-canvas"}`}>
+                <Text className="text-sm font-medium text-ink">{coin}</Text>
+                <Text className="font-mono text-xs text-ink">{(wallet?.balances[coin] ?? 0).toFixed(2)}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {mode === "handle" ? (
+            <View className="gap-2">
+              <Text className="text-sm text-ash-gray">Recipient (@gbam.sol handle or Solana address)</Text>
+              <Field value={recipient} onChangeText={setRecipient} autoCapitalize="none" placeholder="e.g. amaka@gbam.sol" />
+              <Pressable onPress={() => router.push("/scan")}><Text className="text-xs font-medium text-electric-iris">Scan QR</Text></Pressable>
+            </View>
+          ) : (
+            <Text className="text-sm leading-6 text-ash-gray">{mode === "bank" ? "Bank cash-outs are coming soon. Stablecoin settlement and the bank payout service are not connected yet." : "Cross-chain sends are coming soon. CCTP and NEAR Intents are not connected yet."}</Text>
+          )}
+          <Field value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="Amount (₦)" />
+          {status ? <Muted>{status}</Muted> : null}
+          {error ? <ErrorText>{error}</ErrorText> : null}
+          <Pressable onPress={() => void submit()} disabled={busy || mode !== "handle"} className="min-h-12 items-center justify-center rounded-pill bg-ink">
+            <Text className="text-sm font-medium text-canvas">{busy ? "Sending..." : "Send"}</Text>
+          </Pressable>
+          <Pressable onPress={() => router.back()}><Text className="text-center text-sm text-ash-gray">Back</Text></Pressable>
         </View>
-        <Muted>Selected asset: {asset}</Muted>
-        <Field value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="Amount (₦)" />
-        {status ? <Muted>{status}</Muted> : null}
-        {error ? <ErrorText>{error}</ErrorText> : null}
-        <PrimaryButton label={busy ? "Sending..." : "Send"} onPress={() => void submit()} disabled={busy} />
-        <PrimaryButton label="Back" onPress={() => router.back()} />
-      </View>
-    </Screen>
+      </ScrollView>
+    </View>
   );
 }
