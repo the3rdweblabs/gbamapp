@@ -78,7 +78,11 @@ export async function withLiveBalances(wallet: WalletProfile) {
     if (storedWallet?.address === wallet.address) {
       storedWallet.balances = { USDC: result.balances.USDC, USDG: result.balances.USDG, cNGN: result.balances.cNGN };
       storedWallet.lastOnchainBalances = lastOnchainBalances;
-      writeStore(store);
+      try {
+        writeStore(store);
+      } catch {
+        // Live balances can still be returned if the temporary store cannot be saved.
+      }
     }
     return {
       wallet: { ...wallet, balances: { USDC: result.balances.USDC, USDG: result.balances.USDG, cNGN: result.balances.cNGN }, lastOnchainBalances },

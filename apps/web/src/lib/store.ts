@@ -1,8 +1,17 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import type { StablecoinAsset, StoreSnapshot, WalletProfile } from "./types";
 
-const DATA_DIR = path.resolve(process.env.GBAM_DATA_DIR?.trim() || path.join(process.cwd(), ".data"));
+function resolveDataDir(): string {
+  const configured = process.env.GBAM_DATA_DIR?.trim();
+  if (configured) return path.resolve(configured);
+  // Vercel can write only under the temp directory. This store is temporary until Postgres.
+  if (process.env.VERCEL) return path.resolve(os.tmpdir(), "gbam");
+  return path.resolve(path.join(process.cwd(), ".data"));
+}
+
+const DATA_DIR = resolveDataDir();
 const STORE_PATH = path.resolve(DATA_DIR, "gbam-store-v2.json");
 
 function ensureStorePathSafe(): string {
@@ -80,10 +89,14 @@ export function readStore(): StoreSnapshot {
 
 export function writeStore(snapshot: StoreSnapshot): void {
   const filePath = ensureStorePathSafe();
-  ensureStoreDir();
-  const tempPath = `${filePath}.tmp`;
-  fs.writeFileSync(tempPath, JSON.stringify(snapshot, null, 2), "utf-8");
-  fs.renameSync(tempPath, filePath);
+  try {
+    ensureStoreDir();
+    const tempPath = `${filePath}.tmp`;
+    fs.writeFileSync(tempPath, JSON.stringify(snapshot, null, 2), "utf-8");
+    fs.renameSync(tempPath, filePath);
+  } catch {
+    throw new Error("Could not save wallet data.");
+  }
 }
 
 export function getTotalStablecoinBalance(wallet: WalletProfile, filterAsset?: StablecoinAsset): number {

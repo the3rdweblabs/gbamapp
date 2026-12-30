@@ -13,18 +13,22 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Choose a 3–20 character handle using letters, numbers, hyphens, or underscores." }, { status: 400 });
   }
 
-  const store = readStore();
-  const wallet = store.wallets[account.handle];
-  if (!wallet) return NextResponse.json({ error: "Wallet account not found." }, { status: 404 });
-  if (wallet.publicHandleChangeUsed) {
-    return NextResponse.json({ error: "Your handle claim has already been used." }, { status: 409 });
-  }
-  if (!isGbamHandleAvailable(handle, store.wallets, wallet.handle)) {
-    return NextResponse.json({ error: "That gbam! handle is already taken." }, { status: 409 });
-  }
+  try {
+    const store = readStore();
+    const wallet = store.wallets[account.handle];
+    if (!wallet) return NextResponse.json({ error: "Wallet account not found." }, { status: 404 });
+    if (wallet.publicHandleChangeUsed) {
+      return NextResponse.json({ error: "Your handle claim has already been used." }, { status: 409 });
+    }
+    if (!isGbamHandleAvailable(handle, store.wallets, wallet.handle)) {
+      return NextResponse.json({ error: "That gbam! handle is already taken." }, { status: 409 });
+    }
 
-  wallet.publicHandle = handle;
-  wallet.publicHandleChangeUsed = true;
-  writeStore(store);
-  return NextResponse.json({ ok: true, wallet });
+    wallet.publicHandle = handle;
+    wallet.publicHandleChangeUsed = true;
+    writeStore(store);
+    return NextResponse.json({ ok: true, wallet });
+  } catch {
+    return NextResponse.json({ error: "Could not save wallet data." }, { status: 503 });
+  }
 }

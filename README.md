@@ -88,12 +88,14 @@ Important groups:
 - **Pricing:** optional `TWELVE_DATA_API_KEY` and `COINGECKO_API_KEY`.
 - **Paystack deposits:** `PAYSTACK_DEPOSIT_ENABLED` defaults to off. Leave it unset. Paystack keys are only needed if the team later turns the flag on. Delivery from the old treasury program is not part of this app.
 - **Helius:** optional `HELIUS_WEBHOOK_AUTH_*`.
-- **Store:** optional `GBAM_DATA_DIR`. Defaults to `apps/web/.data`.
+- **Store:** optional `GBAM_DATA_DIR`. Defaults to `apps/web/.data`. On Vercel, if `GBAM_DATA_DIR` is unset, the store uses the temp directory.
 - **Mobile:** `EXPO_PUBLIC_PRIVY_APP_ID` (same Privy app ID), `EXPO_PUBLIC_PRIVY_CLIENT_ID`, `EXPO_PUBLIC_API_URL`.
 
 ## Data
 
 Handles, orders, and account mappings still live in a local JSON file: `.data/gbam-store-v2.json`. Postgres comes later.
+
+On Vercel, the app filesystem is read-only. When `VERCEL` is set and `GBAM_DATA_DIR` is unset, the JSON store is written under the temp directory, for example `/tmp/gbam/gbam-store-v2.json`. That data is temporary. It can disappear between deployments or server instances until Postgres is added.
 
 If the team still has the old store file, import it after the web app has been installed:
 
