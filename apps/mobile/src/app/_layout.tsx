@@ -15,6 +15,7 @@ import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
 import { PRIVY_APP_ID, PRIVY_CLIENT_ID } from "@/lib/env";
 import { WalletSessionProvider } from "@/lib/wallet-session";
+import { ThemeProvider, useThemeMode } from "@/lib/theme";
 import { Logo } from "@/components/Logo";
 import { Muted, Screen, Title } from "@/components/ui";
 
@@ -31,6 +32,11 @@ function NotConfiguredScreen() {
       </View>
     </Screen>
   );
+}
+
+function ThemedStatusBar() {
+  const { dark } = useThemeMode();
+  return <StatusBar style={dark ? "light" : "dark"} />;
 }
 
 export default function RootLayout() {
@@ -58,19 +64,21 @@ export default function RootLayout() {
   }
 
   return (
-    <PrivyProvider
-      appId={PRIVY_APP_ID}
-      clientId={PRIVY_CLIENT_ID}
-      config={{
-        embedded: {
-          solana: { createOnLogin: "users-without-wallets" },
-        },
-      }}
-    >
-      <WalletSessionProvider>
-        <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#f6f6f6" } }} />
-      </WalletSessionProvider>
-    </PrivyProvider>
+    <ThemeProvider>
+      <PrivyProvider
+        appId={PRIVY_APP_ID}
+        clientId={PRIVY_CLIENT_ID}
+        config={{
+          embedded: {
+            solana: { createOnLogin: "users-without-wallets" },
+          },
+        }}
+      >
+        <WalletSessionProvider>
+          <ThemedStatusBar />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }} />
+        </WalletSessionProvider>
+      </PrivyProvider>
+    </ThemeProvider>
   );
 }

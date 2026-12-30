@@ -48,6 +48,30 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
       setWalletData(null);
       return;
     }
+    if (process.env.EXPO_PUBLIC_SCREENSHOT_PREVIEW === "1") {
+      const wallet = {
+        handle: "iamsamclak",
+        publicHandle: "iamsamclak",
+        publicHandleChangeUsed: false,
+        address: "BaPP4FmY5WDcCoQmyZMPvUQHrx4RreNUrwvv3MPR1iyF",
+        displayName: "iamsamclak",
+        email: "owner@example.com",
+        balances: { USDC: 0, USDG: 0, cNGN: 0 },
+        yieldApyPct: 4.2,
+      };
+      const rate = {
+        source: "preview",
+        midRateNgn: 1600,
+        bufferPct: 1,
+        effectiveRateNgn: 1584,
+        updatedAt: new Date().toISOString(),
+        isLiveSource: true,
+      };
+      setSession({ needsOnboarding: process.env.EXPO_PUBLIC_PREVIEW_ONBOARDING === "1", wallet, rate, orders: [], solBalance: 0.179, network: "devnet", balanceStatus: "live", nairaBalance: 0 });
+      setWalletData({ wallet, rate, orders: [], solBalance: 0.179, network: "devnet", balanceStatus: "live", nairaBalance: 0 });
+      setLoading(false);
+      return;
+    }
     if (!API_URL_CONFIGURED) {
       setError("This build is not configured. Set the Gbam API URL and rebuild.");
       return;

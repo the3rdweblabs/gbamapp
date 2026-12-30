@@ -1,21 +1,32 @@
 import { Tabs } from "expo-router";
-import { Home, Landmark, Receipt, Settings } from "lucide-react-native";
+import { CreditCard, Home, Landmark, Smartphone, Sprout } from "lucide-react-native";
+import { useThemeMode } from "@/lib/theme";
 
 export default function TabsLayout() {
+  const { dark } = useThemeMode();
+  const ink = dark ? "#ffffff" : "#0a0a0a";
+  const ash = dark ? "#9a9a9a" : "#6b6b6b";
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#0a0a0a",
-        tabBarInactiveTintColor: "#6b6b6b",
-        tabBarStyle: { backgroundColor: "#ffffff", borderTopColor: "#e6e6e8", height: 64 },
+        tabBarActiveTintColor: ink,
+        tabBarInactiveTintColor: ash,
+        tabBarStyle: {
+          backgroundColor: dark ? "#111114" : "#ffffff",
+          borderTopColor: dark ? "#232329" : "#e6e6e8",
+          height: 64,
+        },
         tabBarLabelStyle: { fontSize: 11 },
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: ({ color }) => <Home color={color} size={20} /> }} />
-      <Tabs.Screen name="activity" options={{ title: "Activity", tabBarIcon: ({ color }) => <Receipt color={color} size={20} /> }} />
       <Tabs.Screen name="ramps" options={{ title: "Add/Out", tabBarIcon: ({ color }) => <Landmark color={color} size={20} /> }} />
-      <Tabs.Screen name="settings" options={{ title: "Settings", tabBarIcon: ({ color }) => <Settings color={color} size={20} /> }} />
+      <Tabs.Screen name="bills" options={{ title: "Bills", tabBarIcon: ({ color }) => <Smartphone color={color} size={20} /> }} />
+      <Tabs.Screen name="cards" options={{ title: "Cards", tabBarIcon: ({ color }) => <CreditCard color={color} size={20} /> }} />
+      <Tabs.Screen name="earn" options={{ title: "Earn", tabBarIcon: ({ color }) => <Sprout color={color} size={20} /> }} />
+      <Tabs.Screen name="activity" options={{ href: null }} />
+      <Tabs.Screen name="settings" options={{ href: null }} />
     </Tabs>
   );
 }

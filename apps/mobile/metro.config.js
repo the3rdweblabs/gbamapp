@@ -15,6 +15,9 @@ config.resolver.nodeModulesPaths = [
 config.resolver.disableHierarchicalLookup = true;
 
 const resolveRequestWithPackageExports = (context, moduleName, platform) => {
+  if (process.env.EXPO_PUBLIC_SCREENSHOT_PREVIEW === "1" && moduleName === "@privy-io/expo") {
+    return { type: "sourceFile", filePath: path.resolve(projectRoot, "src/preview/privy-mock.tsx") };
+  }
   if (moduleName === "isows") {
     const ctx = { ...context, unstable_enablePackageExports: false };
     return ctx.resolveRequest(ctx, moduleName, platform);

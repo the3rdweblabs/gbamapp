@@ -1,39 +1,53 @@
+import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Plus, QrCode, RefreshCw, Send } from "lucide-react-native";
-import { formatNgn, getOrderStatusLabel, relativeTime, shortAddress } from "@gbam/core";
-import { Logo } from "@/components/Logo";
+import { usePrivy } from "@privy-io/expo";
+import { ArrowDownLeft, ArrowUpRight, Eye, EyeOff, Plus, QrCode, Receipt, RefreshCw, Send, Smartphone } from "lucide-react-native";
+import { formatNgn, getOrderStatusLabel, relativeTime } from "@gbam/core";
+import { AppHeader } from "@/components/AppHeader";
 import { ErrorText, Muted } from "@/components/ui";
 import { useWalletSession } from "@/lib/wallet-session";
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { walletData, session, loading, error, refresh, solanaAddress } = useWalletSession();
+  const { logout } = usePrivy();
+  const { walletData, session, loading, error, refresh } = useWalletSession();
   const wallet = walletData?.wallet ?? session?.wallet;
-  const orders = (walletData?.orders ?? session?.orders ?? []).slice(0, 4);
+  const orders = walletData?.orders ?? session?.orders ?? [];
+  const [filter, setFilter] = useState<"all" | "bills" | "transfers">("all");
+  const [hide, setHide] = useState(false);
+  const filtered = orders.filter((order) => {
+    const bill = order.type === "airtime" || order.type === "data" || order.type === "electricity";
+    if (filter === "bills") return bill;
+    if (filter === "transfers") return !bill;
+    return true;
+  }).slice(0, 4);
   const usdc = wallet?.balances.USDC ?? 0;
   const usdg = wallet?.balances.USDG ?? 0;
   const cngn = wallet?.balances.cNGN ?? 0;
   const naira = walletData?.nairaBalance ?? session?.nairaBalance ?? 0;
   const network = walletData?.network ?? session?.network ?? "devnet";
+  const status = walletData?.balanceStatus ?? session?.balanceStatus ?? "unavailable";
   const rate = walletData?.rate ?? session?.rate;
 
   return (
     <View className="flex-1 bg-canvas">
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 56, paddingBottom: 32, gap: 28 }}>
-        <Logo width={108} />
-        <View className="items-center gap-3">
-          <Muted>Send naira. Gbam! · Money wey dey land gbam! · Transfers are gasless.</Muted>
+      <AppHeader onSignOut={() => void logout()} />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 28, gap: 28 }}>
+        <View className="items-center gap-3 pt-1">
+          <Text className="text-center text-xs font-medium text-ash-gray">
+            Send naira. Gbam! · Money wey dey land gbam! · <Text className="text-deep-verdant">Transfers are gasless. Fees are sponsored through Privy.</Text>
+          </Text>
           <View className="flex-row items-center gap-2">
             <Text className="text-sm text-ash-gray">Balance</Text>
-            <Text className="rounded-pill bg-emerald-100 px-2 py-0.5 text-[10px] uppercase text-emerald-800">{network}</Text>
+            <Text className={`rounded-pill px-2 py-0.5 text-[10px] uppercase ${status === "live" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>
+              {network} · {status === "live" ? "live" : status === "stale" ? "last synced" : "sync unavailable"}
+            </Text>
+            <Pressable onPress={() => setHide((value) => !value)}>{hide ? <EyeOff color="#6b6b6b" size={16} /> : <Eye color="#6b6b6b" size={16} />}</Pressable>
           </View>
-          <Text className="text-[52px] leading-none tracking-tight text-ink">{formatNgn(naira ?? 0)}</Text>
-          <Text className="text-xs text-ash-gray">
-            {wallet ? `${shortAddress(wallet.address, 5)} · ${wallet.publicHandle ?? wallet.handle}` : solanaAddress ? shortAddress(solanaAddress, 5) : "Loading wallet"}
-          </Text>
+          <Text className="text-[48px] leading-none tracking-tight text-ink">{hide ? "₦••••••" : formatNgn(naira ?? 0)}</Text>
           <View className="rounded-pill bg-subtle px-4 py-2">
-            <Text className="text-xs font-medium text-ink">{(usdc + usdg + cngn).toFixed(2)} USDC + USDG + cNGN</Text>
+            <Text className="text-xs font-medium text-ink">{hide ? "••••" : `${(usdc + usdg + cngn).toFixed(2)} USDC + USDG + cNGN`}</Text>
           </View>
           <View className="flex-row flex-wrap items-center justify-center gap-3 pt-1">
             <Pressable onPress={() => router.push("/(tabs)/ramps")} className="min-h-12 flex-row items-center gap-2 rounded-pill bg-ink px-6">
@@ -49,37 +63,64 @@ export default function HomeScreen() {
               <Text className="text-sm font-medium text-ink">Receive</Text>
             </Pressable>
           </View>
-          <Text className="text-xs font-medium text-deep-verdant">Gasless transfers, sponsored through Privy</Text>
-          {rate ? <Text className="text-xs text-ash-gray">1 USD = ₦{rate.midRateNgn.toLocaleString("en-NG")}</Text> : null}
+          <Text className="text-center text-xs text-ash-gray">
+            <Text className="font-medium text-deep-verdant">Gasless transfers, sponsored through Privy</Text>
+            {rate ? ` · 1 USD = ₦${rate.midRateNgn.toLocaleString("en-NG")}` : ""}
+          </Text>
         </View>
 
         <View className="gap-3">
           <View className="flex-row items-center justify-between">
-            <Text className="text-base font-medium text-ink">Activity</Text>
-            <Pressable onPress={() => void refresh()} className="p-2">
-              <RefreshCw color="#6b6b6b" size={16} />
-            </Pressable>
+            <View className="flex-row items-center gap-2">
+              <Text className="text-base font-medium text-ink">Activity</Text>
+              <Pressable onPress={() => void refresh()}><RefreshCw color="#6b6b6b" size={14} /></Pressable>
+              <Pressable onPress={() => router.push("/(tabs)/activity")}><Text className="text-xs font-medium text-ash-gray">View all</Text></Pressable>
+            </View>
+            <View className="flex-row rounded-pill bg-subtle p-1">
+              {(["all", "bills", "transfers"] as const).map((item) => (
+                <Pressable key={item} onPress={() => setFilter(item)} className={`min-h-[30px] rounded-pill px-3 ${filter === item ? "bg-surface" : ""}`}>
+                  <Text className={`text-xs font-medium ${filter === item ? "text-ink" : "text-ash-gray"}`}>{item === "all" ? "All" : item === "bills" ? "Bills" : "Transfers"}</Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
           <View className="overflow-hidden rounded-xl bg-surface">
-            {orders.length === 0 ? (
-              <View className="items-center gap-2 p-8">
+            {filtered.length === 0 ? (
+              <View className="items-center gap-3 p-10">
+                <View className="h-11 w-11 items-center justify-center rounded-full bg-subtle"><Receipt color="#6b6b6b" size={20} /></View>
                 <Text className="text-sm font-medium text-ink">No activity yet</Text>
                 <Muted>Add money to get started. Your sends and receives will land here.</Muted>
+                <Pressable onPress={() => router.push("/(tabs)/ramps")} className="min-h-[38px] rounded-pill border border-border bg-surface px-5">
+                  <Text className="text-xs font-medium text-ink">Add money</Text>
+                </Pressable>
               </View>
             ) : (
-              orders.map((order) => (
-                <Pressable key={order.id} onPress={() => router.push(`/activity/${order.id}`)} className="border-b border-border px-4 py-3">
-                  <Text className="text-sm font-medium text-ink">{order.counterparty}</Text>
-                  <Muted>{formatNgn(order.amountNgn)} · {getOrderStatusLabel(order.type as never, order.status as never)} · {relativeTime(order.createdAt)}</Muted>
-                </Pressable>
-              ))
+              filtered.map((order) => {
+                const inbound = order.type === "receive" || order.type === "onramp" || order.status === "refunded";
+                const bill = order.type === "airtime" || order.type === "data" || order.type === "electricity";
+                return (
+                  <Pressable key={order.id} onPress={() => router.push(`/activity/${order.id}`)} className="min-h-[70px] flex-row items-center justify-between gap-3 border-b border-border px-4 py-3">
+                    <View className="flex-row items-center gap-3">
+                      <View className={`h-10 w-10 items-center justify-center rounded-full ${inbound ? "bg-deep-verdant/15" : "bg-subtle"}`}>
+                        {bill ? <Smartphone color="#0a0a0a" size={16} /> : inbound ? <ArrowDownLeft color="#15846e" size={16} /> : <ArrowUpRight color="#0a0a0a" size={16} />}
+                      </View>
+                      <View>
+                        <Text className="text-sm font-medium text-ink">{order.counterparty}</Text>
+                        <Text className="mt-0.5 text-xs text-ash-gray">{order.asset} · {getOrderStatusLabel(order.type as never, order.status as never)} · {relativeTime(order.createdAt)}</Text>
+                      </View>
+                    </View>
+                    <View className="items-end">
+                      <Text className={`text-sm font-medium ${inbound ? "text-deep-verdant" : "text-ink"}`}>{inbound ? "+" : "-"}{formatNgn(order.amountNgn)}</Text>
+                      <Text className="text-xs text-ash-gray">{order.amountUsdc.toFixed(4)} {order.asset}</Text>
+                    </View>
+                  </Pressable>
+                );
+              })
             )}
           </View>
         </View>
         {error ? <ErrorText>{error}</ErrorText> : null}
-        <Pressable onPress={() => void refresh()}>
-          <Text className="text-sm text-electric-iris">{loading ? "Refreshing..." : "Refresh balances"}</Text>
-        </Pressable>
+        {loading ? <Muted>Refreshing...</Muted> : null}
       </ScrollView>
     </View>
   );
