@@ -3,30 +3,19 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --surface-canvas: #f6f6f6;
-  --surface-elevated: #ffffff;
-  --surface-subtle: #efefef;
-  --text-primary: #0a0a0a;
-  --text-secondary: #6b6b6b;
-  --text-tertiary: #8e8e93;
-  --border-subtle: #e6e6e8;
-  --accent-saffron-text: #8f5c00;
+  --surface-canvas: var(--gbam-canvas);
+  --surface-elevated: var(--gbam-surface);
+  --surface-subtle: var(--gbam-subtle);
+  --text-primary: var(--gbam-ink);
+  --text-secondary: var(--gbam-ash-gray);
+  --text-tertiary: var(--gbam-silver-mist);
+  --border-subtle: var(--gbam-border);
+  --accent-saffron-text: var(--gbam-saffron-text);
 
-  --color-electric-iris: #8052ff;
-  --color-electric-iris-hover: #6c3ef0;
-  --color-saffron-spark: #ffb829;
-  --color-deep-verdant: #15846e;
-}
-
-.dark {
-  --surface-canvas: #000000;
-  --surface-elevated: #111114;
-  --surface-subtle: #1a1a1f;
-  --text-primary: #ffffff;
-  --text-secondary: #9a9a9a;
-  --text-tertiary: #bdbdbd;
-  --border-subtle: #232329;
-  --accent-saffron-text: #ffb829;
+  --color-electric-iris: var(--gbam-electric-iris);
+  --color-electric-iris-hover: var(--gbam-electric-iris-hover);
+  --color-saffron-spark: var(--gbam-saffron-spark);
+  --color-deep-verdant: var(--gbam-deep-verdant);
 }
 
 @theme {
@@ -39,10 +28,10 @@
   --color-border: var(--border-subtle);
   --color-saffron-text: var(--accent-saffron-text);
 
-  --color-electric-iris: #8052ff;
-  --color-electric-iris-hover: #6c3ef0;
-  --color-saffron-spark: #ffb829;
-  --color-deep-verdant: #15846e;
+  --color-electric-iris: var(--gbam-electric-iris);
+  --color-electric-iris-hover: var(--gbam-electric-iris-hover);
+  --color-saffron-spark: var(--gbam-saffron-spark);
+  --color-deep-verdant: var(--gbam-deep-verdant);
 
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;

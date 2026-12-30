@@ -20,9 +20,10 @@ module.exports = {
         "saffron-text": "var(--color-saffron-text)",
       },
       borderRadius: {
-        md: "12px",
-        lg: "16px",
-        xl: "24px",
+        sm: "10px",
+        md: "14px",
+        lg: "20px",
+        xl: "28px",
         pill: "999px",
       },
       fontFamily: {
