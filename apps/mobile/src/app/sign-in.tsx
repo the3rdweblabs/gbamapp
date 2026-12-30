@@ -5,6 +5,7 @@ import { Redirect } from "expo-router";
 import { colors, spacing } from "@gbam/theme";
 import { Logo } from "@/components/Logo";
 import { Field, Muted, PrimaryButton, Screen, Title } from "@/components/ui";
+import { API_URL_CONFIGURED } from "@/lib/env";
 
 export default function SignInScreen() {
   const { user } = usePrivy();
@@ -37,6 +38,9 @@ export default function SignInScreen() {
       <View style={{ marginTop: spacing.xl, gap: spacing.sm }}>
         <Title>Sign in to your wallet</Title>
         <Muted>Continue securely with your email, Google, or Apple account. Privy creates your Solana wallet when you sign in.</Muted>
+        {!API_URL_CONFIGURED ? (
+          <Muted>This build is not configured. Set EXPO_PUBLIC_API_URL to the Gbam web API, then rebuild.</Muted>
+        ) : null}
       </View>
       <View style={{ marginTop: spacing.lg, gap: spacing.sm }}>
         <Field value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Email" />
