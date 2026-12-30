@@ -21,7 +21,7 @@ export function ReceivePanel({
   const [asset, setAsset] = useState<StablecoinAsset>("USDC");
   const [requestNgn, setRequestNgn] = useState("");
   const [reference, setReference] = useState("");
-  const [copiedField, setCopiedField] = useState<"handle" | "link" | null>(null);
+  const [copiedField, setCopiedField] = useState<"handle" | "link" | "address" | null>(null);
 
   const parsedNgn = Number(requestNgn);
   const validNgn = Number.isFinite(parsedNgn) && parsedNgn > 0;
@@ -73,7 +73,7 @@ export function ReceivePanel({
       : `Pay ${wallet.publicHandle ?? wallet.handle}`,
   });
 
-  async function handleCopy(kind: "handle" | "link", text: string) {
+  async function handleCopy(kind: "handle" | "link" | "address", text: string) {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedField(kind);
@@ -84,7 +84,7 @@ export function ReceivePanel({
   }
 
   return (
-    <div className="card-elevated min-w-0 rounded-[24px] p-4 sm:p-8 space-y-6">
+    <div className="card-elevated min-w-0 rounded-[24px] p-4 pt-14 sm:p-8 sm:pt-14 space-y-6">
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-xl font-normal tracking-[-0.02em] text-ink">
@@ -129,6 +129,7 @@ export function ReceivePanel({
           <p className="text-xs font-mono text-ash-gray">
             SNS {wallet.snsSubdomain} · {shortAddress(wallet.address, 5)}
           </p>
+          <p className="max-w-full break-all px-2 font-mono text-[11px] text-ash-gray">{wallet.address}</p>
         </div>
       </div>
 
@@ -158,25 +159,25 @@ export function ReceivePanel({
         )}
       </div>
 
-      <div>
+      <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={() => handleCopy("link", solanaPayUrl)}
-          className="flex-1 min-h-[46px] rounded-full bg-subtle hover:opacity-85 text-sm font-medium text-ink flex items-center justify-center gap-2 transition-opacity cursor-pointer whitespace-nowrap px-4"
+          onClick={() => handleCopy("address", wallet.address)}
+          className="min-h-[46px] rounded-full bg-electric-iris text-sm font-medium text-white"
         >
-          {copiedField === "link" ? (
-            <>
-              <Check className="h-4 w-4 text-deep-verdant" />
-              Link copied
-            </>
-          ) : (
-            <>
-              <Copy className="h-4 w-4 text-ash-gray" />
-              Copy QR link
-            </>
-          )}
+          {copiedField === "address" ? "Address copied" : "Copy"}
         </button>
-
+        <button
+          type="button"
+          onClick={() => {
+            const text = `${wallet.publicHandle ?? wallet.handle}\n${solanaPayUrl}`;
+            if (navigator.share) void navigator.share({ text }).catch(() => undefined);
+            else void handleCopy("link", text);
+          }}
+          className="min-h-[46px] rounded-full bg-subtle text-sm font-medium text-ink"
+        >
+          Share
+        </button>
       </div>
     </div>
   );
