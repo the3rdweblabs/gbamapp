@@ -121,13 +121,23 @@ If `EXPO_PUBLIC_API_URL` is unset, the app uses the placeholder `https://api.exa
 
 Privy on Expo needs a development build, not Expo Go. Create a Privy app client for Android package `apps.the3rdweblabs.gbamapp` and URL scheme `gbam`.
 
+These mobile values are public IDs. Pass them at build time. Do not commit them as source defaults.
+
+For the deployed web app:
+
+```sh
+export EXPO_PUBLIC_API_URL=https://gbamapp.vercel.app
+export EXPO_PUBLIC_PRIVY_APP_ID=cmwzgtowc00dp0hkxg8jlmhgo
+export EXPO_PUBLIC_PRIVY_CLIENT_ID=client-WY6foJ7b3gEESPCCriHRk2pQPPMyZ7WzHbTdVaxLjdxrz
+```
+
 Local APK:
 
 ```sh
 cd apps/mobile
 npx expo prebuild --platform android
 cd android
-./gradlew assembleRelease
+./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
 `eas.json` includes a `preview` profile and a `dapp-store` profile, both with `"buildType": "apk"`.
