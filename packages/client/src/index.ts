@@ -110,6 +110,24 @@ export function createGbamClient(options: GbamClientOptions) {
         body: JSON.stringify({ signature }),
       }, (value) => value as { order: unknown });
     },
+    walletAction(body: Record<string, unknown>) {
+      return requestJson(options, "/api/wallet", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }, (value) => value as { error?: string; wallet?: unknown; order?: unknown; agentPasses?: unknown; paymentRequests?: unknown });
+    },
+    agentAction(body: Record<string, unknown>) {
+      return requestJson(options, "/api/agents", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }, (value) => value as { error?: string; agentPasses?: unknown[] });
+    },
+    createRequest(body: { fromHandle: string; amountNgn: number; asset: "USDC"; note: string }) {
+      return requestJson(options, "/api/requests", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }, (value) => value as { error?: string; paymentRequests?: unknown[] });
+    },
     claimHandle(handle: string) {
       return requestJson(options, "/api/wallet/handle", {
         method: "PATCH",

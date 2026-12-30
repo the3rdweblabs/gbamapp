@@ -1,12 +1,6 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { View } from "react-native";
-import { Platform } from "react-native";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { Platform, View } from "react-native";
 import * as SecureStore from "expo-secure-store";
-
-async function readTheme() {
-  if (Platform.OS === "web") return globalThis.localStorage?.getItem("gbam-theme") ?? null;
-  return SecureStore.getItemAsync("gbam-theme");
-}
 
 async function writeTheme(value: string) {
   if (Platform.OS === "web") {
@@ -25,12 +19,6 @@ const ThemeContext = createContext<ThemeValue>({ dark: false, toggle: () => unde
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState(false);
-
-  useEffect(() => {
-    void readTheme().then((value) => {
-      if (value === "dark") setDark(true);
-    });
-  }, []);
 
   const value = useMemo(
     () => ({

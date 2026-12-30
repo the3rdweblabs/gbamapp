@@ -53,6 +53,7 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
         handle: "iamsamclak",
         publicHandle: "iamsamclak",
         publicHandleChangeUsed: false,
+        snsSubdomain: "iamsamclak.gbam.sol",
         address: "BaPP4FmY5WDcCoQmyZMPvUQHrx4RreNUrwvv3MPR1iyF",
         displayName: "iamsamclak",
         email: "owner@example.com",

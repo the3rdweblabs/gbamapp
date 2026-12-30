@@ -1,16 +1,16 @@
 import { useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useRouter } from "expo-router";
+import { Copy, X } from "lucide-react-native";
 import QRCode from "react-native-qrcode-svg";
-import { buildSolanaPayUrl, formatNgn, PUBLIC_CLUSTER_DEFAULTS } from "@gbam/core";
-import { Field } from "@/components/ui";
+import { buildSolanaPayUrl, formatNgn, PUBLIC_CLUSTER_DEFAULTS, shortAddress } from "@gbam/core";
 import { useWalletSession } from "@/lib/wallet-session";
 
 export default function ReceiveScreen() {
   const router = useRouter();
   const { walletData, session, solanaAddress } = useWalletSession();
-  const wallet = walletData?.wallet ?? session?.wallet ?? (solanaAddress ? { address: solanaAddress, handle: "wallet", publicHandle: undefined } : null);
+  const wallet = walletData?.wallet ?? session?.wallet ?? (solanaAddress ? { address: solanaAddress, handle: "wallet", publicHandle: undefined, snsSubdomain: undefined } : null);
   const [asset, setAsset] = useState<"USDC" | "USDG" | "cNGN">("USDC");
   const [amountNgn, setAmountNgn] = useState("");
   const network = walletData?.network ?? "devnet";
@@ -21,19 +21,10 @@ export default function ReceiveScreen() {
         ? PUBLIC_CLUSTER_DEFAULTS[network].cngnMint
         : PUBLIC_CLUSTER_DEFAULTS[network].usdcMint;
   const parsed = Number(amountNgn);
-  const rate = walletData?.rate;
+  const rate = walletData?.rate ?? session?.rate;
   const tokenAmount =
     rate && Number.isFinite(parsed) && parsed > 0
-      ? Number(
-          (
-            parsed /
-            (asset === "cNGN"
-              ? 1
-              : asset === "USDG"
-                ? rate.usdgRateNgn ?? rate.midRateNgn
-                : rate.usdcRateNgn ?? rate.midRateNgn)
-          ).toFixed(4)
-        )
+      ? Number((parsed / (asset === "cNGN" ? 1 : asset === "USDG" ? rate.usdgRateNgn ?? rate.midRateNgn : rate.usdcRateNgn ?? rate.midRateNgn)).toFixed(4))
       : undefined;
 
   const payUrl = useMemo(() => {
@@ -50,35 +41,44 @@ export default function ReceiveScreen() {
   }, [wallet, mint, tokenAmount, asset, parsed]);
 
   return (
-    <View className="flex-1 bg-canvas px-4 pt-14">
-      <View className="gap-5 rounded-xl bg-surface p-5">
-        <View className="flex-row items-start justify-between gap-3">
-          <View className="flex-1">
+    <View className="flex-1 justify-end bg-black/40 px-3 pb-3">
+      <View className="rounded-xl bg-surface p-5">
+        <Pressable onPress={() => router.back()} className="absolute right-5 top-5 z-10 h-10 w-10 items-center justify-center rounded-full bg-subtle">
+          <X color="#0a0a0a" size={16} />
+        </Pressable>
+        <View className="mr-12 flex-row items-start justify-between gap-2">
+          <View className="min-w-0 flex-1">
             <Text className="text-xl text-ink">Receive money</Text>
             <Text className="mt-1 text-sm text-ash-gray">Share <Text className="font-medium text-ink">{wallet?.publicHandle ?? wallet?.handle ?? "your wallet"}</Text> or scan Solana Pay QR.</Text>
           </View>
           <View className="flex-row rounded-pill bg-subtle p-1">
             {(["USDC", "USDG", "cNGN"] as const).map((coin) => (
-              <Pressable key={coin} onPress={() => setAsset(coin)} className={`min-h-8 rounded-pill px-3 ${asset === coin ? "bg-surface" : ""}`}>
+              <Pressable key={coin} onPress={() => setAsset(coin)} className={`min-h-8 rounded-pill px-2 ${asset === coin ? "bg-surface" : ""}`}>
                 <Text className={`text-xs font-medium ${asset === coin ? "text-ink" : "text-ash-gray"}`}>{coin}</Text>
               </Pressable>
             ))}
           </View>
         </View>
-        <View className="items-center">
+        <View className="mt-4 items-center">
           {payUrl ? <QRCode value={payUrl} size={200} /> : <Text className="text-sm text-ash-gray">Wallet address unavailable.</Text>}
-          <Pressable onPress={() => wallet?.address && void Clipboard.setStringAsync(wallet.publicHandle ?? wallet.handle ?? wallet.address)} className="mt-4 min-h-[38px] rounded-pill bg-subtle px-4">
+          <Pressable onPress={() => wallet && void Clipboard.setStringAsync(wallet.publicHandle ?? wallet.handle ?? wallet.address)} className="mt-4 min-h-[38px] flex-row items-center gap-2 rounded-pill bg-subtle px-4">
             <Text className="text-sm font-medium text-ink">{wallet?.publicHandle ?? wallet?.handle ?? wallet?.address}</Text>
+            <Copy color="#6b6b6b" size={14} />
           </Pressable>
+          <Text className="mt-1 font-mono text-xs text-ash-gray">SNS {wallet && "snsSubdomain" in wallet ? wallet.snsSubdomain ?? `${wallet.handle}.gbam.sol` : ""} · {wallet?.address ? shortAddress(wallet.address, 5) : ""}</Text>
         </View>
-        <Text className="text-sm text-ash-gray">Request amount in ₦ (optional)</Text>
-        <Field value={amountNgn} onChangeText={setAmountNgn} keyboardType="decimal-pad" placeholder="Enter amount" />
+        <Text className="mt-4 text-sm text-ash-gray">Request amount in ₦ (optional)</Text>
+        <View className="mt-2 min-h-[46px] flex-row items-center rounded-lg border border-border bg-canvas px-4">
+          <Text className="mr-2 text-base text-ash-gray">₦</Text>
+          <TextInput value={amountNgn} onChangeText={setAmountNgn} keyboardType="decimal-pad" placeholder="Enter amount" placeholderTextColor="#8e8e93" className="flex-1 text-base text-ink" />
+        </View>
+        {tokenAmount !== undefined ? <Text className="mt-2 text-xs text-ash-gray">QR requests {tokenAmount.toFixed(4)} {asset}</Text> : null}
         {payUrl ? (
-          <Pressable onPress={() => void Clipboard.setStringAsync(payUrl)} className="min-h-[46px] items-center justify-center rounded-pill bg-subtle">
-            <Text className="text-sm font-medium text-ink">Copy Solana Pay link</Text>
+          <Pressable onPress={() => void Clipboard.setStringAsync(payUrl)} className="mt-4 min-h-[46px] flex-row items-center justify-center gap-2 rounded-pill bg-subtle">
+            <Copy color="#0a0a0a" size={16} />
+            <Text className="text-sm font-medium text-ink">Copy QR link</Text>
           </Pressable>
         ) : null}
-        <Pressable onPress={() => router.back()}><Text className="text-center text-sm text-ash-gray">Back</Text></Pressable>
       </View>
     </View>
   );

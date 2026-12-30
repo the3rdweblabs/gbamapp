@@ -6,6 +6,7 @@ import * as Clipboard from "expo-clipboard";
 import { Box, ChevronRight, Copy, Globe, QrCode, RefreshCw, Wallet } from "lucide-react-native";
 import { shortAddress } from "@gbam/core";
 import { AppHeader } from "@/components/AppHeader";
+import { NigeriaEmblem } from "@/components/NigeriaEmblem";
 import { Muted } from "@/components/ui";
 import { useWalletSession } from "@/lib/wallet-session";
 
@@ -28,7 +29,7 @@ export default function RampsScreen() {
         <Muted>Receive USDC, USDG, or cNGN on Solana. Naira bank deposits are coming soon. Transfers are gasless, with fees sponsored through Privy.</Muted>
 
         <Pressable onPress={() => setSheet("Naira bank transfer")} className="gap-5 rounded-xl bg-surface p-6">
-          <View className="flex-row justify-between"><Text className="text-lg">🇳🇬</Text><ChevronRight color="#8e8e93" size={16} /></View>
+          <View className="flex-row justify-between"><NigeriaEmblem /><ChevronRight color="#8e8e93" size={16} /></View>
           <View className="flex-row items-end justify-between">
             <View><Text className="text-base font-medium text-ink">Naira bank transfer</Text><Text className="mt-1 text-xs text-ash-gray">Coming soon</Text></View>
             <View className="items-end"><Text className="text-sm font-medium text-ink">₦{Math.round(rate?.midRateNgn ?? 0).toLocaleString("en-NG")}</Text><Text className="text-[11px] text-ash-gray">per $1</Text></View>
@@ -67,7 +68,7 @@ export default function RampsScreen() {
         <Text className="mt-2 text-xl text-ink">Cash out</Text>
         <Muted>Bank cash-out, NQR payments, and cross-chain sends are coming soon.</Muted>
         <Pressable onPress={() => setSheet("Nigerian bank account")} className="gap-5 rounded-xl bg-surface p-6">
-          <View className="flex-row justify-between"><Text className="text-lg">🇳🇬</Text><ChevronRight color="#8e8e93" size={16} /></View>
+          <View className="flex-row justify-between"><NigeriaEmblem /><ChevronRight color="#8e8e93" size={16} /></View>
           <View className="flex-row items-end justify-between">
             <View><Text className="text-base font-medium text-ink">Nigerian bank account</Text><Text className="mt-1 text-xs text-ash-gray">NIP payout partner unavailable</Text></View>
             <View className="items-end"><Text className="text-sm font-medium text-ink">₦{Math.round(rate?.effectiveRateNgn ?? 0).toLocaleString("en-NG")}</Text><Text className="text-[11px] text-ash-gray">per $1</Text></View>

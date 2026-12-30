@@ -205,7 +205,7 @@ function PrivyAppSession() {
           <div className="flex items-center justify-between"><GbamLogo size={28} /><button type="button" onClick={() => void logout()} className="text-sm text-ash-gray hover:text-ink">Sign out</button></div>
           <p className="mt-8 text-xs font-semibold uppercase tracking-wide text-electric-iris">Account setup</p>
           <h1 className="mt-2 text-3xl font-medium tracking-tight">Make this wallet yours</h1>
-          <p className="mt-2 text-sm leading-6 text-ash-gray">Choose your gbam! payment handle. If you skip, we’ll create one for you and you can claim a custom handle once later in Settings.</p>
+          <p className="mt-2 text-sm leading-6 text-ash-gray">Choose your gbam! payment handle. If you skip, we will create one for you and you can claim a custom handle once later from the account menu.</p>
           <div className="mt-5 rounded-2xl bg-subtle p-4 text-xs text-ash-gray">
             {solanaAddress ? <>Privy Solana wallet <span className="mt-1 block break-all font-mono text-ink">{solanaAddress}</span></> : "Your Privy account is ready. Create its Solana wallet to finish setup."}
           </div>
