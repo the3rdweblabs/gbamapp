@@ -1,7 +1,20 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { View } from "react-native";
+import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
-import { colorScheme } from "nativewind";
+
+async function readTheme() {
+  if (Platform.OS === "web") return globalThis.localStorage?.getItem("gbam-theme") ?? null;
+  return SecureStore.getItemAsync("gbam-theme");
+}
+
+async function writeTheme(value: string) {
+  if (Platform.OS === "web") {
+    globalThis.localStorage?.setItem("gbam-theme", value);
+    return;
+  }
+  await SecureStore.setItemAsync("gbam-theme", value);
+}
 
 type ThemeValue = {
   dark: boolean;
@@ -14,14 +27,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    void SecureStore.getItemAsync("gbam-theme").then((value) => {
+    void readTheme().then((value) => {
       if (value === "dark") setDark(true);
     });
   }, []);
-
-  useEffect(() => {
-    colorScheme.set(dark ? "dark" : "light");
-  }, [dark]);
 
   const value = useMemo(
     () => ({
@@ -29,7 +38,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       toggle: () => {
         setDark((current) => {
           const next = !current;
-          void SecureStore.setItemAsync("gbam-theme", next ? "dark" : "light");
+          void writeTheme(next ? "dark" : "light");
           return next;
         });
       },

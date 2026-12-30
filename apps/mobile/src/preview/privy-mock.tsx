@@ -9,24 +9,32 @@ const user = signedOut
       linked_accounts: [{ type: "wallet", chain_type: "solana", address: "BaPP4FmY5WDcCoQmyZMPvUQHrx4RreNUrwvv3MPR1iyF" }],
     };
 
+const wallets = signedOut
+  ? []
+  : [{ address: "BaPP4FmY5WDcCoQmyZMPvUQHrx4RreNUrwvv3MPR1iyF", getProvider: async () => ({}) }];
+
+const privy = {
+  isReady: true,
+  user,
+  logout: async () => undefined,
+  getAccessToken: async () => "preview",
+};
+
+const embedded = {
+  wallets,
+  create: async () => undefined,
+};
+
 export function PrivyProvider({ children }: { children: ReactNode }) {
   return children;
 }
 
 export function usePrivy() {
-  return {
-    isReady: true,
-    user,
-    logout: async () => undefined,
-    getAccessToken: async () => "preview",
-  };
+  return privy;
 }
 
 export function useEmbeddedSolanaWallet() {
-  return {
-    wallets: signedOut ? [] : [{ address: "BaPP4FmY5WDcCoQmyZMPvUQHrx4RreNUrwvv3MPR1iyF", getProvider: async () => ({}) }],
-    create: async () => undefined,
-  };
+  return embedded;
 }
 
 export function useLoginWithEmail() {
