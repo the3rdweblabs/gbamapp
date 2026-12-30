@@ -9,10 +9,13 @@ function ensureStorePathSafe(): string {
   if (!STORE_PATH.startsWith(DATA_DIR + path.sep)) {
     throw new Error("Invalid store path");
   }
+  return STORE_PATH;
+}
+
+function ensureStoreDir(): void {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
-  return STORE_PATH;
 }
 
 function createInitialSnapshot(): StoreSnapshot {
@@ -22,9 +25,7 @@ function createInitialSnapshot(): StoreSnapshot {
 export function readStore(): StoreSnapshot {
   const filePath = ensureStorePathSafe();
   if (!fs.existsSync(filePath)) {
-    const initial = createInitialSnapshot();
-    writeStore(initial);
-    return initial;
+    return createInitialSnapshot();
   }
   try {
     const raw = fs.readFileSync(filePath, "utf-8");
@@ -65,18 +66,21 @@ export function readStore(): StoreSnapshot {
       parsed.paymentRequests.length !== originalCounts.paymentRequests ||
       Object.keys(parsed.wallets).length !== originalCounts.wallets
     ) {
-      writeStore(parsed);
+      try {
+        writeStore(parsed);
+      } catch {
+        // Read-only hosts can still serve the cleaned snapshot.
+      }
     }
     return parsed;
   } catch {
-    const initial = createInitialSnapshot();
-    writeStore(initial);
-    return initial;
+    return createInitialSnapshot();
   }
 }
 
 export function writeStore(snapshot: StoreSnapshot): void {
   const filePath = ensureStorePathSafe();
+  ensureStoreDir();
   const tempPath = `${filePath}.tmp`;
   fs.writeFileSync(tempPath, JSON.stringify(snapshot, null, 2), "utf-8");
   fs.renameSync(tempPath, filePath);
